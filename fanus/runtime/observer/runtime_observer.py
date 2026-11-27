@@ -1,3 +1,4 @@
+from collections import deque
 """
 ==========================================================
 FANUS OBSERVER LAYER (FINAL STABLE)
@@ -16,8 +17,8 @@ Stores complete execution trace safely.
 class RuntimeObserver:
 
     def __init__(self):
-        self.logs = []
-
+        self.logs = deque(maxlen=500)
+        self.total_ticks = 0
     # ==================================================
     # CORE TRACE ENTRY
     # ==================================================
@@ -55,6 +56,7 @@ class RuntimeObserver:
         }
 
         self.logs.append(event)
+        self.total_ticks += 1
 
         return event
 
@@ -63,15 +65,15 @@ class RuntimeObserver:
     def history(self, last_n=None):
 
         if last_n is None:
-            return self.logs
+            return list(self.logs)
 
-        return self.logs[-last_n:]
+        return list(self.logs)[-last_n:]
 
     # ==================================================
 
     def export(self):
 
         return {
-            "total_ticks": len(self.logs),
-            "trace": self.logs
+            "total_ticks": self.total_ticks,
+            "trace": list(self.logs)
         }

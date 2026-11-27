@@ -1,3 +1,4 @@
+from collections import deque
 from fanus.cognitive.identity_kernel import IdentityKernel
 
 
@@ -14,7 +15,7 @@ class SelfModel:
 
         self.identity_kernel = IdentityKernel()
 
-        self.observation_history = []
+        self.observation_history = deque(maxlen=500)
 
     # =========================================
     # MAIN ENTRYPOINT (FIXED)

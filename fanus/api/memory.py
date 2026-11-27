@@ -7,8 +7,7 @@ from fanus.memory.knowledge_versioning import KnowledgeVersioning
 from fanus.api.auth import verify_api_key
 from fastapi import Depends
 
-router = APIRouter(prefix="/memory", tags=["memory"])
-
+router = APIRouter(prefix="/memory", tags=["memory"], dependencies=[Depends(verify_api_key)])
 pipeline = MemoryPipeline()
 graph = KnowledgeGraph()
 versioning = KnowledgeVersioning()

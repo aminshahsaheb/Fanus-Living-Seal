@@ -8,8 +8,7 @@ from fanus.memory.knowledge_graph import KnowledgeGraph
 from fanus.api.auth import verify_api_key
 from fastapi import Depends
 
-router = APIRouter(prefix="/knowledge", tags=["knowledge"])
-
+router = APIRouter(prefix="/knowledge", tags=["knowledge"], dependencies=[Depends(verify_api_key)])
 gateway = KnowledgeGateway()
 from fanus.api.memory import pipeline  # shared with /chat and /memory: one ledger, not a private copy
 evidence = EvidenceEngine()

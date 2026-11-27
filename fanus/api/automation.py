@@ -4,7 +4,7 @@ from fanus.cognitive.auto_research import AutoResearchLoop
 from fanus.api.auth import verify_api_key
 from fastapi import Depends
 
-router = APIRouter(prefix="/auto", tags=["automation"])
+router = APIRouter(prefix="/auto", tags=["automation"], dependencies=[Depends(verify_api_key)])
 loop = AutoResearchLoop()
 
 class TopicRequest(BaseModel):

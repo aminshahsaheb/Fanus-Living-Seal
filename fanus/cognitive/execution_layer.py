@@ -1,3 +1,4 @@
+from collections import deque
 """
 ==========================================================
 FANUS EXECUTION LAYER (COHERENT EVENT SYSTEM)
@@ -17,9 +18,10 @@ class FanusExecutionLayer:
 
     def __init__(self):
         self.memory = MemoryLayer()
-        self.applied = []
-        self.rejected = []
-
+        self.applied = deque(maxlen=500)
+        self.applied_total = 0
+        self.rejected = deque(maxlen=500)
+        self.rejected_total = 0
     def execute(self, payload):
         decision = payload.get("decision", "")
         proposals = payload.get("proposals", [])
@@ -51,6 +53,7 @@ class FanusExecutionLayer:
                     metadata={"layer": "execution"}
                 )
                 self.rejected.append(event)
+                self.rejected_total += 1
             else:
                 event = EventFactory.decision(
                     payload={"action": action, "status": "executed"},
@@ -58,6 +61,7 @@ class FanusExecutionLayer:
                     metadata={"layer": "execution"}
                 )
                 self.applied.append(event)
+                self.applied_total += 1
             self.memory.store(event)
             events.append(event)
 
@@ -88,7 +92,7 @@ class FanusExecutionLayer:
 
     def statistics(self):
         return {
-            "applied": len(self.applied),
-            "rejected": len(self.rejected),
+            "applied": self.applied_total,
+            "rejected": self.rejected_total,
             "memory": self.memory.size()
         }

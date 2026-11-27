@@ -13,10 +13,10 @@ Fānus is built by a single author working with several AI assistants. The vocab
 
 | Area | State |
 |------|-------|
-| Cognitive runtime (`fanus/`) runs end to end; 146 tests pass | ✓ |
+| Cognitive runtime (`fanus/`) runs end to end; 153 tests pass | ✓ |
 | Verify API deployed: `POST /demo/verify` (public, rate-limited), `POST /verify` and `/verify/deep` (API key) | ✓ |
 | Audit engine with separate truth, epistemic-quality and sycophancy scores | ✓ |
-| API-key authentication on every POST endpoint outside `/demo/*` and on the endpoints that return stored memory (`GET /memory`, `/memory/ledger`, `/memory/graph`); fail-secure when no key is configured | ✓ |
+| API-key authentication on every endpoint except `/`, `/status` and `/demo/*`: each router carries the dependency, so a new endpoint is protected by default (tested from the OpenAPI schema); fail-secure when no key is configured | ✓ |
 | Memory never certifies the system's own output or a user's bare assertion as `FACT`, and repetition does not promote a claim (tests) | ✓ |
 | Identity tamper check works against a stored hash; without one it reports `BASELINE_ESTABLISHED`, never `PASSED` (state hash only; the baseline is not persisted yet) | ◐ |
 | Provenance is verified rather than declared (a declared source label is currently trusted) | ◌ |

@@ -96,9 +96,9 @@ acceptance test.
 
 | Step | What | Done when | Status |
 |------|------|-----------|--------|
-| A1 | Verify bypasses: ranges, arithmetic, context relevance, source ranks, weak words (F-57 to F-61) | `test_verify_integrity.py` green; benchmark and held-out sets unchanged | **in this patch** |
-| A2 | Protect every non-public GET and test it generically from OpenAPI; remove the duplicate router; cap the four containers; do not store or guard an LLM error; time out the LLM call (F-63 to F-65) | an OpenAPI-driven auth test; a 1,000-tick test with bounded sizes; an error-path test | next |
-| A3 | Hygiene (F-68): pin requirements and add `requirements-dev.txt`; non-root Docker user and a health check; CORS from an environment variable; merge `failure/` into `failures/`; README numbers produced by a script; fix the `fanus-presence` README example; Python CI | CI green on a clean checkout | after A2 |
+| A1 | Verify bypasses: ranges, arithmetic, context relevance, source ranks, weak words (F-57 to F-61) | `test_verify_integrity.py` green; benchmark and held-out sets unchanged | done (a1e906e) |
+| A2 | Protect every non-public GET and test it generically from OpenAPI; remove the duplicate router; cap the four containers; do not store or guard an LLM error; time out the LLM call (F-63 to F-65) | an OpenAPI-driven auth test; a 1,000-tick test with bounded sizes; an error-path test | **in this patch** |
+| A3 | Hygiene (F-68): pin requirements and add `requirements-dev.txt`; non-root Docker user and a health check; CORS from an environment variable; merge `failure/` into `failures/`; README numbers produced by a script; fix the `fanus-presence` README example; Python CI | CI green on a clean checkout | next |
 
 ### Phase B: make "continuity of what?" answerable
 

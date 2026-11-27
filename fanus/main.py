@@ -1,7 +1,7 @@
 import os
 from fanus.core.identity import FanusIdentity
 from fanus.runtime.loop import FanusLoop
-from fanus.adapters.groq_adapter import GroqAdapter
+from fanus.adapters.groq_adapter import GroqAdapter, LLM_UNAVAILABLE_MESSAGE
 from fanus.memory.pipeline import MemoryPipeline
 from fanus.adapters.knowledge_gateway import KnowledgeGateway
 from fanus.cognitive.orchestrator import CognitiveOrchestrator
@@ -29,12 +29,17 @@ class FanusSystem:
         self.loop._tick()
         identity = self.loop.identity.evaluate()
         enriched = SYSTEM_PROMPT + " [sources: " + str(knowledge["total_results"]) + "]"
+        llm_error = False
         try:
             response = self.llm.generate(enriched, user_input)
-        except Exception as e:
-            response = "خطا در ارتباط با مدل: " + str(e)[:100]
-        self.memory.process(response, "fanus", 0.9)
-        cognitive = self.orchestrator.process(user_input, response)
+        except Exception:
+            llm_error = True
+            response = LLM_UNAVAILABLE_MESSAGE
+        if llm_error:
+            cognitive = {}
+        else:
+            self.memory.process(response, "fanus", 0.9)
+            cognitive = self.orchestrator.process(user_input, response)
         guardians = run_guardians(user_input, response, "fanus")
         negar = {"is_negar": guardians["negar"]}
         fi = {"Fi_score": guardians["fi_score"], "Fi_type": guardians["fi_type"]}

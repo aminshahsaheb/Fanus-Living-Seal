@@ -7,8 +7,7 @@ from fanus.cognitive.autonomy_governor import FanusAutonomyGovernor
 from fanus.api.auth import verify_api_key
 from fastapi import Depends
 
-router = APIRouter(prefix="/decision", tags=["decision"])
-
+router = APIRouter(prefix="/decision", tags=["decision"], dependencies=[Depends(verify_api_key)])
 goals = GoalEngine()
 planner = LongTermPlanner()
 review = SelfReview()

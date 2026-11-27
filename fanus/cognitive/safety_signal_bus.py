@@ -1,3 +1,4 @@
+from collections import deque
 """
 ==========================================================
 FANUS SAFETY SIGNAL BUS
@@ -11,7 +12,7 @@ Central safety communication layer.
 class SafetySignalBus:
 
     def __init__(self):
-        self.events = []
+        self.events = deque(maxlen=500)
 
     def emit(self, signal):
         self.events.append(signal)

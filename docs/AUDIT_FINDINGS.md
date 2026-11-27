@@ -322,3 +322,21 @@ exist yet). Benchmark 40/50 unchanged, all 17 expected-high cases still caught, 
 - **F-68** Hygiene: `verify_router` included twice, CORS `*`, unpinned `requirements.txt` without pytest, Dockerfile without
   `USER` or a health check, `failure/` and `failures/` both present, 28 Markdown files in the root, and the `fanus-presence`
   README still shows a keyed `/verify` example.
+
+## A2 — hardening (F-63, F-64, F-65 and the duplicate router), fixed
+- **F-63** Every router now carries `dependencies=[Depends(verify_api_key)]`, and `/goals` is protected too, so a new endpoint is
+  protected by default. Public: `/`, `/status` and `/demo/*`. `tests/test_api_hardening.py` walks the OpenAPI schema and fails if
+  any other endpoint answers without a key (thirteen did before). Checked against the other repositories: nothing calls the
+  endpoints that were closed.
+- **F-64** `self_model.observation_history`, `execution.applied` / `execution.rejected`, `observer.logs` and `safety_bus.events` are
+  bounded (`deque(maxlen=500)`). Counters (`observer.total_ticks`, `execution.applied_total`) keep the meaning of the old
+  `len(...)` values.
+- **F-65** An LLM error is no longer turned into a reply that is stored with confidence 0.9 and run through the guards. The API and the
+  CLI skip memory and the orchestrator, return a fixed Persian message, never return the exception text, and the API reply carries
+  `"llm_error": true` with its normal schema. `GroqAdapter` now has `timeout=20` and `max_retries=1`.
+- **Duplicate router** `include_router(verify_router)` was registered twice; one is removed and a test fails on duplicate operation IDs.
+Tests: `tests/test_api_hardening.py` (7 tests; 5 failed on the old source for behavioural reasons, one of those only after the test
+itself was corrected: the first version patched a module attribute that does not exist and failed for the wrong reason).
+Still open from the review: F-62 (retrieved sources never reach the model), F-66 (guards detect but do not change the reply),
+F-67 (`fanus-app` is not connected to the engine), F-68 (pinned requirements, Docker user and health check, CORS from environment,
+`failure/` versus `failures/`, root Markdown files).

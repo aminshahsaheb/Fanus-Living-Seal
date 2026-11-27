@@ -5,7 +5,7 @@ from pydantic import BaseModel
 from fanus.cognitive.guardian_pipeline import run_guardians
 from fanus.core.identity import FanusIdentity
 from fanus.runtime.loop import FanusLoop
-from fanus.adapters.groq_adapter import GroqAdapter
+from fanus.adapters.groq_adapter import GroqAdapter, LLM_UNAVAILABLE_MESSAGE
 from fanus.memory.pipeline import MemoryPipeline
 from fanus.adapters.knowledge_gateway import KnowledgeGateway
 from fanus.cognitive.orchestrator import CognitiveOrchestrator
@@ -31,7 +31,6 @@ app.include_router(memory_router)
 app.include_router(decision_router)
 app.include_router(auto_router)
 app.include_router(demo_router)
-app.include_router(verify_router)
 app.include_router(verify_router)
 app.add_middleware(
     CORSMiddleware,
@@ -79,15 +78,19 @@ def chat(req: ChatRequest, background_tasks: BackgroundTasks, _: bool = Depends(
     # request's critical path.
     identity = loop.identity.evaluate()
     enriched = SYSTEM_PROMPT + " [sources: " + str(knowledge["total_results"]) + "]"
+    llm_error = False
     try:
         response = llm.generate(enriched, req.message)
-    except Exception as e:
-        response = "error: " + str(e)[:100]
-    memory.process(response, "fanus", 0.9)
+    except Exception:
+        llm_error = True
+        response = LLM_UNAVAILABLE_MESSAGE
+    if not llm_error:
+        memory.process(response, "fanus", 0.9)
     guardians = run_guardians(req.message, response)
     background_tasks.add_task(loop._tick)
     return {
         "response": response,
+        "llm_error": llm_error,
         "mode": identity["mode"],
         "stability": identity["stability"],
         "negar": guardians["negar"],
@@ -103,5 +106,5 @@ def get_memory(_: bool = Depends(verify_api_key)):
     return {"ledger": memory.ledger.get_all()[-10:]}
 
 @app.get("/goals")
-def get_goals():
+def get_goals(_: bool = Depends(verify_api_key)):
     return {"goals": orchestrator.goals.active()}

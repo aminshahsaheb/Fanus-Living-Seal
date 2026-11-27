@@ -26,7 +26,7 @@ async def demo_chat(req: DemoRequest, request: Request):
     import os
     from fanus.core.identity import FanusIdentity
     from fanus.runtime.loop import FanusLoop
-    from fanus.adapters.groq_adapter import GroqAdapter
+    from fanus.adapters.groq_adapter import GroqAdapter, LLM_UNAVAILABLE_MESSAGE
     from fanus.memory.pipeline import MemoryPipeline
     from fanus.adapters.knowledge_gateway import KnowledgeGateway
     from fanus.cognitive.guardian_pipeline import run_guardians
@@ -60,18 +60,21 @@ async def demo_chat(req: DemoRequest, request: Request):
     system_prompt = FanusIdentity().system_prompt()
     enriched = system_prompt + " [sources: " + str(knowledge["total_results"]) + "]"
 
+    llm_error = False
     try:
         response = llm.generate(enriched, req.message)
-    except Exception as e:
-        response = "خطا: " + str(e)[:80]
-
-    memory.process(response, "fanus", 0.9)
+    except Exception:
+        llm_error = True
+        response = LLM_UNAVAILABLE_MESSAGE
+    if not llm_error:
+        memory.process(response, "fanus", 0.9)
     guardians = run_guardians(req.message, response)
     hayrat = {"hayrat_score": guardians["hayrat_score"], "arrogance_detected": guardians["arrogance"], "uncertainty_required": guardians["uncertainty_required"]}
     fi = {"Fi_score": guardians["fi_score"], "Fi_type": guardians["fi_type"]}
 
     return {
         "response": response,
+        "llm_error": llm_error,
         "mode": identity["mode"],
         "stability": identity["stability"],
         "negar": guardians["negar"],

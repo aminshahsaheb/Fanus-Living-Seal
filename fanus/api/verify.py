@@ -5,8 +5,7 @@ from fanus.adapters.knowledge_gateway import KnowledgeGateway
 from fanus.api.auth import verify_api_key
 from fastapi import Depends
 
-router = APIRouter(prefix="/verify", tags=["verify"])
-
+router = APIRouter(prefix="/verify", tags=["verify"], dependencies=[Depends(verify_api_key)])
 audit = AuditEngine()
 gateway = KnowledgeGateway()
 

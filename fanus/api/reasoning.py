@@ -6,8 +6,7 @@ from fanus.cognitive.negar_detector import NegarDetector
 from fanus.api.auth import verify_api_key
 from fastapi import Depends
 
-router = APIRouter(prefix="/reason", tags=["reasoning"])
-
+router = APIRouter(prefix="/reason", tags=["reasoning"], dependencies=[Depends(verify_api_key)])
 detector = ContradictionDetector()
 generator = QuestionGenerator()
 negar = NegarDetector()

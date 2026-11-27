@@ -7,8 +7,7 @@ from fanus.adapters.knowledge_gateway import KnowledgeGateway
 from fanus.api.auth import verify_api_key
 from fastapi import Depends
 
-router = APIRouter(prefix="/research", tags=["research"])
-
+router = APIRouter(prefix="/research", tags=["research"], dependencies=[Depends(verify_api_key)])
 planner = ResearchPlanner()
 curiosity = CuriosityEngine()
 gateway = KnowledgeGateway()
