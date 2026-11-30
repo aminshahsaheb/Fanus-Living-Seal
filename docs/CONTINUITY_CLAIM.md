@@ -32,7 +32,7 @@ Continuity is graded (a vector, not a switch), and the set of allowed transforma
 | # | Principle | What the repository does | Status | Guard |
 |---|-----------|--------------------------|--------|-------|
 | 1 | Continuity is a vector | Verify scores truth, evidence, epistemic quality, sycophancy and hallucination separately; no continuity vector exists | partial | none |
-| 2 | Allowed transformations are declared first | RFC-0006 describes them; no code | spec only | none |
+| 2 | Allowed transformations are declared first | six transformations are declared in `fanus/continuity/schema.py` and applied to both states before comparing | implemented (library) | `test_continuity.py` |
 | 3 | No component certifies itself | `MemoryPipeline` ranks `user`, `fanus`, `groq`, `blog` at 0.1, so their statements stay hypotheses even at confidence 1.0 | holds | `test_epistemic_principles.py` |
 | 4 | Repetition is not evidence | no frequency effect; 30 repeats of a weak claim stay hypotheses | holds | same |
 | 5 | Tamper detection needs a baseline | before F-53 `FanusIdentity.verify` answered PASSED for any state; now BASELINE_ESTABLISHED, or PASSED/FAILED against a stored hash | holds for the state hash only (not for the Seal text or provenance); the baseline is not persisted yet | `test_seal_tamper_detection.py` |
@@ -66,7 +66,7 @@ Phase 0 finding (F-55): a verdict does not depend on what is already stored in m
 **Phase 0 (feasibility).** Hand-build 10 transitions from `fanus_state.json` exports, compute the three extractors with
 small scripts, and check whether any vector beats hash equality on those ten. If hash equality alone separates all of
 them, the transitions lack the cases that matter (faithful-but-different, identical-but-forged) and the design must be
-redone before any larger work. Phase 0 has been run on 12 synthetic transitions: see `docs/CONTINUITY_PHASE0.md`. A deterministic rule that applies the declared transformations gets all 12 right (post hoc), so a semantic Witness is justified only for transformations that rules cannot decide. Nothing beyond Phase 0 is implemented yet.
+redone before any larger work. Phase 0 has been run on 12 synthetic transitions: see `docs/CONTINUITY_PHASE0.md`. A deterministic rule that applies the declared transformations gets all 12 right (post hoc), so a semantic Witness is justified only for transformations that rules cannot decide. Box 1 of the roadmap is implemented as `fanus/continuity/` (five verdicts, no PASSED; a library with no endpoint yet). A hash-chain ledger, the memory read path and any semantic Witness are not.
 
 ## 5. What Fānus does not claim
 

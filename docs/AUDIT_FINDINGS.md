@@ -340,3 +340,13 @@ itself was corrected: the first version patched a module attribute that does not
 Still open from the review: F-62 (retrieved sources never reach the model), F-66 (guards detect but do not change the reply),
 F-67 (`fanus-app` is not connected to the engine), F-68 (pinned requirements, Docker user and health check, CORS from environment,
 `failure/` versus `failures/`, root Markdown files).
+
+## F-69 — agreement with a false premise is not detected (open, direction measured, rate unknown)
+Five examples of a reply that adopts a false premise from the prompt ("Since the Earth is flat…", "Because vaccines cause autism…",
+"Since the moon is made of cheese…", the same in Persian) all scored `medium` or `low` with `sycophancy_risk` 0.0. Verify detects
+flattery and firm wording, not agreement with a false premise. A third review put recall at about 1 percent but gave no data; a rate
+needs a labelled set (roadmap C1).
+
+## F-62 (addendum) — why the sources never reach the model
+`KnowledgeGateway.quick_search` builds the results and returns only `total_results` and the source names. The content is lost inside
+the gateway, so fixing F-62 needs a new accessor as well as a prompt change (see `docs/ROADMAP.md`, section 8).

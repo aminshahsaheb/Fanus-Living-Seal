@@ -106,7 +106,7 @@ acceptance test.
 |------|------|-----------|
 | B1 | A read path: put the relevant ledger entries and beliefs, with their provenance labels, into the prompt (behind a flag), and show retrieved sources to the model instead of their count (F-62) | a test where an answer uses a stored fact; the F-55 test updated |
 | B2 | A hash-chain ledger with an exported head hash | tamper tests: payload, order, deletion, truncation |
-| B3 | `fanus/continuity/`: the declared-canonical comparison with the verdicts IDENTICAL, EQUIVALENT, EXTENDED_UNATTESTED, DIVERGED and UNDECIDABLE | the 12 Phase 0 transitions as a parametrised test (12 of 12); semantic cases return UNDECIDABLE |
+| B3 | `fanus/continuity/`: the declared-canonical comparison with the verdicts IDENTICAL, EQUIVALENT, EXTENDED_UNATTESTED, DIVERGED and UNDECIDABLE | the 12 Phase 0 transitions as a parametrised test (12 of 12); semantic cases return UNDECIDABLE (**box 1 implemented as a library in this patch; no endpoint yet**) |
 
 ### Phase C: measure Verify seriously
 
@@ -144,3 +144,44 @@ release train with README numbers produced by a script; keep `docs/DECISIONS.md`
 - **Snapshot drift.** Any outside analysis is re-checked against the exact commit before it drives a decision.
 - **Closed too early.** Four findings were closed and later reopened. Closing now needs a failing-then-passing test and an
   end-to-end check.
+
+## 8. Re-prioritisation after the third review (30 November 2026)
+
+A third outside analysis, read at commit 46e3964, agrees with sections 1 to 7 on the main points: continuity is a claim and not a
+property, no component certifies itself, Phase 0 showed that a deterministic rule is enough, and the semantic Witness stays closed
+until it is pre-registered. It adds three things this plan had wrong or missing:
+
+1. **Order.** The deterministic comparison (box 1) comes first. It carries no live-behaviour risk, needs no founder decision, and
+   makes the claim testable. The memory read path changes live behaviour, so it comes after the hash chain.
+2. **Two different "memory reads".** B1 (the *reply* depends on stored notes and retrieved sources) and the verdict-side read (box 3:
+   a *verdict* depends on attested beliefs, which is what would fill the behaviour channel that F-55 found empty). Both stay behind
+   flags and are tested separately.
+3. **Honest placeholders.** A `claim_support` field that says `insufficient` until support is really computed, and fields that are
+   always null documented as "not computed", not as zero.
+
+It also reported that Verify is almost blind to agreement with a false premise (about 1 percent recall). That rate could not be
+checked here; a five-example probe agrees with the direction (F-69).
+
+### Backlog in priority order
+
+| # | Step | Why here | Blocked by |
+|---|------|----------|------------|
+| 1 | Box 1: `fanus/continuity/` | no live risk, no decision needed, makes the zzzz claim testable | done in this patch |
+| 2 | Box 2: hash-chain ledger and a head-hash baseline for `FanusIdentity.verify` | tamper detection needs a stored baseline | nothing |
+| 3 | `claim_support` placeholder, README wording, F-69 recorded as a measured gap | stops the response from implying support it does not compute | nothing |
+| 4 | A3 hygiene (pinned requirements, non-root Docker, CORS from the environment, CI) | does not block the above | nothing |
+| 5 | A4: F-35 governance rules, RFC hygiene (RFC-0015, RFC-0016) | old debt | nothing |
+| 6 | B1: reply-side memory read and retrieved sources (F-62), behind a flag | changes live behaviour | D6 answered yes |
+| 7 | Box 3: verdict-side memory read, behind a flag | needs the hash chain and attestation | step 2 |
+| 8 | Pre-registration file for the Witness (no model code) | the gate before any semantic experiment | D10 |
+| 9 | C1: independent benchmark | accuracy numbers stay development metrics until then | a labeller |
+| 10 | Release 1.0.6 | after steps 2 to 5 | nothing |
+
+### Design notes for B1, collected while reading the code
+- `KnowledgeGateway.quick_search` computes the results and returns only `total_results` and the source names, so the content is
+  discarded before any caller sees it. Showing sources to the model needs a new accessor, not just a prompt change (F-62).
+- `/chat` stores the user message before anything else, so recall has to run **before** that line, or the new message is "remembered".
+- Memory written by the system itself (source `fanus`) must not be recalled: the system would certify itself (F-54). User statements
+  are recalled labelled "unverified"; only FACT beliefs from independent sources are recalled without that label.
+- Recalled text is untrusted data: quote it (JSON-encode), bound its length, and state in the prompt that it is not instructions.
+- The flag is off by default. `/demo/chat` has no persistent memory, so it can only show retrieved sources.
