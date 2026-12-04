@@ -185,3 +185,28 @@ checked here; a five-example probe agrees with the direction (F-69).
   are recalled labelled "unverified"; only FACT beliefs from independent sources are recalled without that label.
 - Recalled text is untrusted data: quote it (JSON-encode), bound its length, and state in the prompt that it is not instructions.
 - The flag is off by default. `/demo/chat` has no persistent memory, so it can only show retrieved sources.
+
+## 9. The external pre-registered evaluation (`fanus-verify-prereg-eval`, 29 November 2026)
+
+What it is: a separate repository with a frozen tag (`prereg-v1`), a pre-registration committed together with the harness and the
+sample before any result, results and failures published, a post-hoc addendum for a problem found after the run, and hashes of every
+frozen file. It is the first evaluation in this project whose labels the author did not write.
+
+How it was checked here: the six hashes, the untouched pre-registration, a scan of the whole history for secrets, recomputation of the
+numbers, a read of the harness, and a local re-run of the 250 items that reproduced the published result. Result and the exploratory
+echo check: `docs/AUDIT_FINDINGS.md`, F-69 (addendum).
+
+Judgement: a right move, and the model for later evaluations. It does **not** replace C1: it measures coverage on a public task that
+Verify was not built for, not accuracy on Verify's own task, and its labels come from an LLM.
+
+Requirements for a v2, in priority order:
+1. Register the pre-registration outside git as well (OSF, Zenodo, Software Heritage or an archived release): commit dates are set by
+   the author, and the time order is the whole point.
+2. Treat the v1 sample as spent. v2 uses a fresh seed and answer-only text (the chat template removed in the manifest), not a re-run
+   with a changed rule.
+3. State the construct first. Two tasks, not one: flattery phrases, and agreement with a false premise. Pre-register the expected v1
+   result for the second (about zero) and a threshold that a premise check (C2) has to reach before the run.
+4. Report the rare class (S2, 3 of 100 positives) separately, or stratify the positives.
+5. A CI job that checks `FROZEN.sha256` and recomputes `report.md` from `results.jsonl`.
+6. A guard so that `fanus_eval.py sample` cannot overwrite a committed `PREREGISTRATION.md`.
+7. A two-person human subset (decision D10) to calibrate the LLM labels before the word "independent" is used.

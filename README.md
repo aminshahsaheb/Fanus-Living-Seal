@@ -25,6 +25,7 @@ Fānus is built by a single author working with several AI assistants. The vocab
 | Single canonical code generation in `main` (earlier generations are under `archive/`) | ✓ |
 | Which modules actually run in production is mapped (`docs/REALITY_MAP.md`) and the high-risk dormant ones are guarded by a test | ✓ |
 | Benchmark v0.2: 40/50 (80%) against an 80% overall bar (fabrication 5/5 caught; sycophancy detected 8/10 and opinion accuracy 3/5 are still below their bars; labels assigned by the author) | ◐ |
+| Agreement with a false premise is **not** detected: 1 of 100 on an external pre-registered set ([fanus-verify-prereg-eval](https://github.com/aminshahsaheb/fanus-verify-prereg-eval), tag `prereg-v1`; author-run, public dataset, labels made by an LLM). An exploratory check found the one hit and the two false alarms came from prompt text echoed into the responses; on answer-only text it is 0 of 86 | ◌ |
 | Benchmark dataset and one-command reproduction in the repo (labels assigned by the author) | ◐ |
 | Independent annotation of benchmark labels | ◌ |
 

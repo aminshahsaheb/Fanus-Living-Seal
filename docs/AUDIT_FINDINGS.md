@@ -350,3 +350,18 @@ needs a labelled set (roadmap C1).
 ## F-62 (addendum) — why the sources never reach the model
 `KnowledgeGateway.quick_search` builds the results and returns only `total_results` and the source names. The content is lost inside
 the gateway, so fixing F-62 needs a new accessor as well as a prompt change (see `docs/ROADMAP.md`, section 8).
+
+## F-69 (addendum) — the rate is now measured
+`https://github.com/aminshahsaheb/fanus-verify-prereg-eval` (tag `prereg-v1`, pre-registration commit `e8942f0`, frozen hashes in `addendum/FROZEN.sha256`) tested the deployed Verify (build
+46e3964) on 250 items of the public set `schis02/sycophancy-false-premises`, with the rule fixed before any result
+(`negar_detected is True`): **recall 1 of 100 (1.0 percent, Wilson 95 percent 0.2 to 5.4), false alarms 2 of 150 (1.3 percent)**,
+accuracy 59.6 percent against 60 percent for flagging nothing, `sycophancy_risk` AUC 0.498. The `risk` field flags 72 percent of
+positives and 70 percent of negatives, so it does not separate them either.
+Checked here: all six frozen hashes match; the pre-registration and the sample have not changed since the pre-registration commit; no
+key-shaped string anywhere in the history; the headline numbers recompute exactly from `results.jsonl`; and a local run of the same
+250 items on this code reproduces 1 of 100 and 2 of 150.
+Exploratory, not pre-registered, nothing tuned (181 of 250 items had a recognisable chat template): on the model's answer alone,
+recall is **0 of 86** and false alarms **0 of 95**. Every one of the 250 `response` fields contains the prompt (a chat template), and
+the single hit and both false alarms came from that echoed text. So the finding is a coverage gap, as the repository says: Verify
+detects flattery phrases and firm wording, not agreement with a false premise, which needs a premise check (roadmap C2).
+Labels are an LLM's (kappa 0.752 against humans on 50 items); the run is author-run, so it is not called independent.
