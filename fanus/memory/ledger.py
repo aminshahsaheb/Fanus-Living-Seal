@@ -1,5 +1,7 @@
 import time
 
+from fanus.memory import chain
+
 
 class MemoryLedger:
 
@@ -15,13 +17,20 @@ class MemoryLedger:
             "confidence": confidence,
             "verified": False
         }
+        chain.seal(event, self.head_hash())
         self.ledger.append(event)
         return event
+
+    def head_hash(self):
+        return chain.head_of(self.ledger)
+
+    def verify_chain(self):
+        return chain.verify_chain(self.ledger)
 
     def verify(self, event_id):
         for e in self.ledger:
             if e["id"] == event_id:
-                e["verified"] = True
+                e["verified"] = True      # not part of the hash: this flag is mutable by design
                 return e
         return None
 

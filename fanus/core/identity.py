@@ -1,5 +1,7 @@
 import os
+
 from fanus.core.seal_verifier import SealVerifier
+from fanus.memory import chain
 
 
 class FanusIdentity:
@@ -14,6 +16,19 @@ class FanusIdentity:
         (carrying current_hash to store), never PASSED.
         """
         return SealVerifier().verify_seal_integrity(state, stored_hash)
+
+    def verify_ledger(self, entries, baseline_head=None):
+        """Chain check of a ledger. Without a stored head hash nothing can be compared, so the answer is
+        BASELINE_ESTABLISHED (with the head to store), never PASSED. Entries cut off the end are only visible against a stored head."""
+        result = chain.verify_chain(entries)
+        if result["status"] == "BROKEN":
+            return {"integrity_check": "FAILED", "reason": result["reason"], "broken_at": result["broken_at"], "head_hash": None}
+        head = chain.head_of(entries)
+        if baseline_head is None:
+            return {"integrity_check": "BASELINE_ESTABLISHED", "reason": "no stored head hash", "broken_at": None, "head_hash": head}
+        relation = chain.relation(entries, baseline_head)
+        return {"integrity_check": "FAILED" if relation == "DIVERGED" else "PASSED", "relation": relation,
+                "reason": "entries were cut off or rewritten" if relation == "DIVERGED" else None, "broken_at": None, "head_hash": head}
 
     def system_prompt(self):
         return (

@@ -1,5 +1,7 @@
+import logging
 import threading
 
+from fanus.memory import chain
 from fanus.memory.ledger import MemoryLedger
 from fanus.memory.knowledge_graph import KnowledgeGraph
 from fanus.memory.evidence_engine import EvidenceEngine
@@ -21,6 +23,7 @@ class MemoryPipeline:
         self.beliefs = BeliefLayer()
         self.ranking = SourceRanking()
         self.persistence = PersistenceLayer() if persist else None
+        self.integrity = {"status": "NOT_PERSISTED", "trusted": True, "baseline": "none"}
         if persist:
             self._restore()
 
@@ -31,6 +34,12 @@ class MemoryPipeline:
             self.ledger.ledger = saved_ledger
         if saved_beliefs:
             self.beliefs.beliefs = saved_beliefs
+        self.integrity = chain.assess(self.ledger.ledger, chain.head_path(self.persistence.path))
+        if not self.integrity["trusted"]:
+            logging.getLogger("fanus.integrity").warning("ledger integrity: %s (%s); the baseline is not moved",
+                                                          self.integrity["status"], self.integrity["reason"])
+        elif self.integrity["status"] in ("LEGACY_RECHAINED", "BASELINE_ESTABLISHED"):
+            self._persist()        # write the baseline now, not at the next message
 
     def _persist(self):
         if not self.persist:
@@ -39,6 +48,28 @@ class MemoryPipeline:
             "ledger": self.ledger.ledger,
             "beliefs": self.beliefs.beliefs
         })
+        if self.integrity["trusted"]:      # a broken or diverged ledger never moves the baseline
+            try:
+                chain.write_head(chain.head_path(self.persistence.path), self.ledger.head_hash(), self.ledger.size())
+            except OSError as error:       # a baseline that cannot be written must not take a chat request down
+                logging.getLogger("fanus.integrity").warning("could not write the ledger baseline: %s", error)
+                self.integrity.update(baseline="unwritable")
+            else:
+                self.integrity.update(status="OK", head_hash=self.ledger.head_hash(), length=self.ledger.size(), baseline="same")
+
+    def accept_current_state_as_baseline(self, rechain=False):
+        """Owner decision after an investigation. A broken chain is only accepted if the entries are re-sealed (rechain=True)."""
+        with self._lock:
+            if not self.persist:
+                raise ValueError("this pipeline is not persisted")
+            result = chain.verify_chain(self.ledger.ledger)
+            if result["status"] == "BROKEN" and not rechain:
+                raise ValueError("the chain is broken; pass rechain=True to re-seal the entries and accept them")
+            if result["status"] in ("BROKEN", "LEGACY"):
+                chain.rechain(self.ledger.ledger)
+            self.integrity = {"status": "BASELINE_ESTABLISHED", "trusted": True, "baseline": "none"}
+            self._persist()
+            return self.integrity
 
     def process(self, content, source="user", confidence=1.0):
         with self._lock:

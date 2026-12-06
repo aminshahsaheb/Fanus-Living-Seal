@@ -365,3 +365,22 @@ recall is **0 of 86** and false alarms **0 of 95**. Every one of the 250 `respon
 the single hit and both false alarms came from that echoed text. So the finding is a coverage gap, as the repository says: Verify
 detects flattery phrases and firm wording, not agreement with a false premise, which needs a premise check (roadmap C2).
 Labels are an LLM's (kappa 0.752 against humans on 50 items); the run is author-run, so it is not called independent.
+
+## F-70 — the persisted ledger was not tamper-evident (fixed)
+Before: changing the text of one entry, deleting entries from the start and cutting off the tail of `fanus_state.json` were all loaded
+without a complaint, and the pipeline carried no integrity information. Now each ledger entry stores `prev_hash` and `hash`
+(sha256 of the previous hash and the entry's id, timestamp, source, content and confidence), and the head hash is written to
+`fanus_state.json.head` after every save. On load the pipeline reports `integrity`: OK, BROKEN (with the index and the reason),
+DIVERGED (the stored baseline is not part of the chain: entries were cut off or rewritten), BASELINE_UNREADABLE,
+LEGACY_RECHAINED (a state from before the chain existed, hashed once) or BASELINE_ESTABLISHED. `/status` shows it as
+`ledger_integrity`. A broken, diverged or unreadable state never moves the baseline, so tampering does not become the new normal;
+`accept_current_state_as_baseline(rechain=...)` is the owner's explicit decision. `FanusIdentity.verify_ledger` answers
+BASELINE_ESTABLISHED, PASSED or FAILED. The state is saved before the baseline, so a crash between the two leaves a baseline that is
+an earlier point of the same chain, which is accepted as a legitimate extension.
+Limits, on purpose: anyone who can rewrite both the state file and the baseline file can forge a history, so a real guarantee needs
+the head hash registered somewhere else; the `verified` flag is mutable by design and is not covered (an attestation should be an
+appended entry that refers to an entry hash); the CLI does not print a warning yet; two processes writing the same file can still
+overwrite each other (F-49), without a false alarm.
+A baseline that cannot be written is logged and does not fail the request. Tests: `tests/test_ledger_chain.py` (20). The behavioural red is the experiment above; six deliberate mutations of the implementation
+(hash without content, silent truncation, a moving baseline, `verified` in the hash, a trusted empty ledger, an ignored damaged
+baseline) each break at least one test.

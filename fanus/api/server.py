@@ -61,7 +61,8 @@ def status():
         "mode": identity["mode"],
         "stability": identity["stability"],
         "safety": not loop.hard_guard.locked,
-        "memory_size": memory.ledger.size()
+        "memory_size": memory.ledger.size(),
+        "ledger_integrity": memory.integrity["status"]
     }
 
 @app.post("/chat")

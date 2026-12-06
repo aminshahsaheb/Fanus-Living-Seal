@@ -13,12 +13,13 @@ Fānus is built by a single author working with several AI assistants. The vocab
 
 | Area | State |
 |------|-------|
-| Cognitive runtime (`fanus/`) runs end to end; 177 tests pass | ✓ |
+| Cognitive runtime (`fanus/`) runs end to end; 197 tests pass | ✓ |
 | Verify API deployed: `POST /demo/verify` (public, rate-limited), `POST /verify` and `/verify/deep` (API key) | ✓ |
 | Audit engine with separate truth, epistemic-quality and sycophancy scores | ✓ |
 | API-key authentication on every endpoint except `/`, `/status` and `/demo/*`: each router carries the dependency, so a new endpoint is protected by default (tested from the OpenAPI schema); fail-secure when no key is configured | ✓ |
 | Memory never certifies the system's own output or a user's bare assertion as `FACT`, and repetition does not promote a claim (tests) | ✓ |
 | Identity tamper check works against a stored hash; without one it reports `BASELINE_ESTABLISHED`, never `PASSED` (state hash only; the baseline is not persisted yet) | ◐ |
+| The ledger is a hash chain with a stored head-hash baseline: changed text, reordering, deletion and truncation are detected on load and shown as `ledger_integrity` in `/status`; someone who rewrites both files, or the mutable `verified` flag, is not covered | ◐ |
 | Deterministic continuity comparison with five verdicts (`fanus/continuity/`, library only, no endpoint): the 12 Phase 0 transitions are classified correctly and an in-place rewrite is `UNDECIDABLE` | ◐ |
 | Provenance is verified rather than declared (a declared source label is currently trusted) | ◌ |
 | Memory persistence: ledger and beliefs are saved to a local JSON file and restored on start; anonymous `/demo/*` input is never persisted (whether the hosted container keeps the file across redeploys is not verified) | ◐ |
@@ -62,7 +63,7 @@ The response carries separate scores for truth, epistemic quality and sycophancy
 | Verify | Audit engine, scoring, claim classifier, failure analyzer, benchmark runner | `fanus/audit/` |
 | API | FastAPI server and authentication | `fanus/api/` |
 
-Measured on the committed tree with `ast`: 160 Python files and 493 functions in `fanus/`, 12 memory modules, 6 gateway sources.
+Measured on the committed tree with `ast`: 161 Python files and 507 functions in `fanus/`, 12 memory modules, 6 gateway sources.
 
 ---
 

@@ -35,7 +35,7 @@ Continuity is graded (a vector, not a switch), and the set of allowed transforma
 | 2 | Allowed transformations are declared first | six transformations are declared in `fanus/continuity/schema.py` and applied to both states before comparing | implemented (library) | `test_continuity.py` |
 | 3 | No component certifies itself | `MemoryPipeline` ranks `user`, `fanus`, `groq`, `blog` at 0.1, so their statements stay hypotheses even at confidence 1.0 | holds | `test_epistemic_principles.py` |
 | 4 | Repetition is not evidence | no frequency effect; 30 repeats of a weak claim stay hypotheses | holds | same |
-| 5 | Tamper detection needs a baseline | before F-53 `FanusIdentity.verify` answered PASSED for any state; now BASELINE_ESTABLISHED, or PASSED/FAILED against a stored hash | holds for the state hash only (not for the Seal text or provenance); the baseline is not persisted yet | `test_seal_tamper_detection.py` |
+| 5 | Tamper detection needs a baseline | the identity state hash against a stored hash (F-53) and, since F-70, a hash-chained ledger with a stored head-hash baseline | holds for the identity state and the ledger; not for someone who rewrites both files, nor for the mutable `verified` flag | `test_seal_tamper_detection.py`, `test_ledger_chain.py` |
 | 6 | Provenance is checked, not declared | a declared source label is trusted: text submitted as `wikipedia` becomes a FACT | **gap** | characterisation test |
 | 7 | Object uncertainty is not evaluator uncertainty | Verify reports uncertainty about the claim; nothing estimates how reliable the evaluator is | partial | none |
 | 8 | Disagreement and ensembles are calibrated before use | no ensemble exists; benchmark labels are written by the author | **gap** | none |

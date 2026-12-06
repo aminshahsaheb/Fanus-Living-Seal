@@ -105,7 +105,7 @@ acceptance test.
 | Step | What | Done when |
 |------|------|-----------|
 | B1 | A read path: put the relevant ledger entries and beliefs, with their provenance labels, into the prompt (behind a flag), and show retrieved sources to the model instead of their count (F-62) | a test where an answer uses a stored fact; the F-55 test updated |
-| B2 | A hash-chain ledger with an exported head hash | tamper tests: payload, order, deletion, truncation |
+| B2 | A hash-chain ledger with an exported head hash | tamper tests: payload, order, deletion, truncation (**implemented in this patch**) |
 | B3 | `fanus/continuity/`: the declared-canonical comparison with the verdicts IDENTICAL, EQUIVALENT, EXTENDED_UNATTESTED, DIVERGED and UNDECIDABLE | the 12 Phase 0 transitions as a parametrised test (12 of 12); semantic cases return UNDECIDABLE (**box 1 implemented as a library in this patch; no endpoint yet**) |
 
 ### Phase C: measure Verify seriously
@@ -167,7 +167,7 @@ checked here; a five-example probe agrees with the direction (F-69).
 | # | Step | Why here | Blocked by |
 |---|------|----------|------------|
 | 1 | Box 1: `fanus/continuity/` | no live risk, no decision needed, makes the zzzz claim testable | done in this patch |
-| 2 | Box 2: hash-chain ledger and a head-hash baseline for `FanusIdentity.verify` | tamper detection needs a stored baseline | nothing |
+| 2 | Box 2: hash-chain ledger and a head-hash baseline for `FanusIdentity.verify` | tamper detection needs a stored baseline | done in this patch |
 | 3 | `claim_support` placeholder, README wording, F-69 recorded as a measured gap | stops the response from implying support it does not compute | nothing |
 | 4 | A3 hygiene (pinned requirements, non-root Docker, CORS from the environment, CI) | does not block the above | nothing |
 | 5 | A4: F-35 governance rules, RFC hygiene (RFC-0015, RFC-0016) | old debt | nothing |
