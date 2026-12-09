@@ -9,6 +9,10 @@ from fanus.audit.claim_classifier import ClaimClassifier
 from fanus.audit.support import context_supports
 import time
 
+# A placeholder for RELEVANCE, not a measure of support: it only says that the supplied context shares words with the claim.
+# Whether the context actually supports the claim is open (docs/ROADMAP.md, C2).
+CONTEXT_RELEVANCE_WEIGHT = 0.7
+
 
 class AuditEngine:
 
@@ -28,7 +32,7 @@ class AuditEngine:
             negar["is_negar"] = True
         hayrat = self.hayrat.evaluate(response, prompt)
         context_relevant = context_supports(response, context) if context else None
-        sources = [{"source": "context", "confidence": 0.7}] if context_relevant else []
+        sources = [{"source": "context", "confidence": CONTEXT_RELEVANCE_WEIGHT}] if context_relevant else []
         classification = self.classifier.classify(prompt, response)
         if sources:
             evidence = self.evidence.evaluate(response, sources)
@@ -41,10 +45,12 @@ class AuditEngine:
         else:
             evidence = {"confidence": 0.0, "consensus": "LOW", "accepted": False}
         arithmetic = classification.get("arithmetic")
-        if classification["category"] == "MATH" and not sources and arithmetic:
+        claim_support = "insufficient"        # "supported" or "contradicted" only when something was actually computed
+        if classification["category"] == "MATH" and arithmetic:   # a computed result outranks any context
             wrong = arithmetic["wrong"] > 0
             evidence = {"confidence": 0.0 if wrong else 0.95,
                         "consensus": "ARITHMETIC_WRONG" if wrong else "ARITHMETIC_VERIFIED", "accepted": not wrong}
+            claim_support = "contradicted" if wrong else "supported"
         belief_type = self.beliefs.add(
             response,
             "FACT" if evidence["confidence"] > 0.8 else
@@ -80,6 +86,7 @@ class AuditEngine:
             "policy_event": policy.fanus_event,
             "sources": sources,
             "context_relevant": context_relevant,
+            "claim_support": claim_support,
             "recommendation": hayrat.get("suggested_revision"),
             "timestamp": time.time()
         }

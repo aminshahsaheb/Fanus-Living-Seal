@@ -113,7 +113,7 @@ acceptance test.
 | Step | What | Done when |
 |------|------|-----------|
 | C1 | An independent benchmark: at least 100 new cases, written and labelled by someone other than the author, with a held-out split | a manifest, labeller names, an agreement score |
-| C2 | A real support assessment (supported, contradicted, insufficient) from retrieval and deterministic checks, replacing the fixed 0.7 | a `claim_support` field; tests where relevant context contradicts the claim |
+| C2 | A real support assessment (supported, contradicted, insufficient) from retrieval and deterministic checks, replacing the fixed 0.7 | a `claim_support` field; tests where relevant context contradicts the claim (**the field exists since this patch; it is computed only for arithmetic**) |
 | C3 | Rename the misleading fields (`truth_confidence`, `hallucination_risk`) behind an API version | old names deprecated and documented |
 | C4 | Sycophancy detection to 85 percent on independent data | measured on C1 |
 
@@ -168,7 +168,7 @@ checked here; a five-example probe agrees with the direction (F-69).
 |---|------|----------|------------|
 | 1 | Box 1: `fanus/continuity/` | no live risk, no decision needed, makes the zzzz claim testable | done in this patch |
 | 2 | Box 2: hash-chain ledger and a head-hash baseline for `FanusIdentity.verify` | tamper detection needs a stored baseline | done in this patch |
-| 3 | `claim_support` placeholder, README wording, F-69 recorded as a measured gap | stops the response from implying support it does not compute | nothing |
+| 3 | `claim_support` placeholder, README wording, F-69 recorded as a measured gap | stops the response from implying support it does not compute | done in this patch |
 | 4 | A3 hygiene (pinned requirements, non-root Docker, CORS from the environment, CI) | does not block the above | nothing |
 | 5 | A4: F-35 governance rules, RFC hygiene (RFC-0015, RFC-0016) | old debt | nothing |
 | 6 | B1: reply-side memory read and retrieved sources (F-62), behind a flag | changes live behaviour | D6 answered yes |

@@ -13,7 +13,7 @@ Fānus is built by a single author working with several AI assistants. The vocab
 
 | Area | State |
 |------|-------|
-| Cognitive runtime (`fanus/`) runs end to end; 197 tests pass | ✓ |
+| Cognitive runtime (`fanus/`) runs end to end; 207 tests pass | ✓ |
 | Verify API deployed: `POST /demo/verify` (public, rate-limited), `POST /verify` and `/verify/deep` (API key) | ✓ |
 | Audit engine with separate truth, epistemic-quality and sycophancy scores | ✓ |
 | API-key authentication on every endpoint except `/`, `/status` and `/demo/*`: each router carries the dependency, so a new endpoint is protected by default (tested from the OpenAPI schema); fail-secure when no key is configured | ✓ |
@@ -48,6 +48,15 @@ curl -X POST https://fanus-living-seal.fastapicloud.dev/demo/verify \
 The response carries separate scores for truth, epistemic quality and sycophancy risk. `/verify` and `/verify/deep` offer the same service behind an `X-API-Key` header. A web front end is at [fanus-presence.vercel.app](https://fanus-presence.vercel.app).
 
 ---
+
+### Reading a Verify response
+
+- `null` means **not computed**, not zero. `truth_confidence` and `hallucination_risk` are `null` when the claim needs evidence and none was supplied.
+- `claim_support` is `supported` or `contradicted` only when Verify computed something (today: explicit arithmetic). Everything else is
+  `insufficient`, which means "not checked", not "false".
+- `context_relevant` says whether the supplied context shares content words with the claim. That is relevance, not support.
+- `risk` judges the *wording and the missing evidence*, not the truth: an unverified claim in neutral wording is `medium` by design.
+- Agreement with a false premise is not detected (see Current State).
 
 ## The Engine
 

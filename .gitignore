@@ -24,3 +24,5 @@ fanus_state.json
 benchmark_results.json
 review_step112_114.tar.gz
 review_step112_114/
+# the ledger baseline, a corrupt state moved aside, and temporary files (F-71)
+fanus_state.json.*

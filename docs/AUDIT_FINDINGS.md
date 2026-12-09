@@ -384,3 +384,15 @@ overwrite each other (F-49), without a false alarm.
 A baseline that cannot be written is logged and does not fail the request. Tests: `tests/test_ledger_chain.py` (20). The behavioural red is the experiment above; six deliberate mutations of the implementation
 (hash without content, silent truncation, a moving baseline, `verified` in the hash, a trusted empty ledger, an ignored damaged
 baseline) each break at least one test.
+
+## F-71 and F-72 (fixed) and `claim_support`
+- **F-71** `fanus_state.json.head` (the ledger baseline from F-70) was not in `.gitignore` or `.dockerignore`; it showed up as untracked in the
+  owner's `git status`. One careless `git add -A` would have committed it, and a baseline without its state file makes a server start as
+  DIVERGED. Both files now ignore `fanus_state.json.*` (the baseline, a corrupt state moved aside, temporary files), and a test checks it.
+- **F-72** A context that shared words with the claim switched the arithmetic check off (`and not sources`): `17 * 3 = 50` scored `high`
+  without a context and `low` with one. A computed result now outranks any context.
+- **`claim_support`** is a new field of the Verify response: `supported` or `contradicted` only when something was computed (explicit
+  arithmetic), `insufficient` otherwise. The fixed 0.7 for a relevant context is now the named constant `CONTEXT_RELEVANCE_WEIGHT`,
+  documented as a placeholder for relevance, not support, and a test keeps it from reappearing as a loose number. The README explains
+  that `null` means "not computed".
+Tests: `tests/test_claim_support.py` (10).
