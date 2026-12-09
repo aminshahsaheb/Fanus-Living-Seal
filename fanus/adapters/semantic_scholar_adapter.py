@@ -1,4 +1,4 @@
-import requests
+from fanus.adapters._http import get as http_get
 
 
 class SemanticScholarAdapter:
@@ -13,7 +13,7 @@ class SemanticScholarAdapter:
             "limit": limit,
             "fields": "title,authors,year,abstract,url"
         }
-        r = requests.get(url, params=params)
+        r = http_get(url, params=params)
         papers = r.json().get("data", [])
         return [{
             "title": p.get("title"),

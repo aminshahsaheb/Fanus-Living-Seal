@@ -1,4 +1,4 @@
-import requests
+from fanus.adapters._http import get as http_get
 import os
 from dotenv import load_dotenv
 
@@ -13,7 +13,7 @@ class GitHubAdapter:
         self.base = "https://api.github.com"
 
     def search_repos(self, query, limit=5):
-        r = requests.get(self.base + "/search/repositories",
+        r = http_get(self.base + "/search/repositories",
             headers=self.headers,
             params={"q": query, "per_page": limit, "sort": "stars"}
         )

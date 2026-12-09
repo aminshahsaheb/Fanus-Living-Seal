@@ -396,3 +396,18 @@ baseline) each break at least one test.
   documented as a placeholder for relevance, not support, and a test keeps it from reappearing as a loose number. The README explains
   that `null` means "not computed".
 Tests: `tests/test_claim_support.py` (10).
+
+## F-73 — a hung source held the whole request, no adapter had an HTTP timeout, and the tests used live services (fixed)
+Found because the owner's test run took 5 minutes 42 seconds where it had taken 12 seconds the day before.
+- `KnowledgeGateway.search_all` read each result with `timeout=8`, but its `with ThreadPoolExecutor` block waits for every thread on exit.
+  Measured with a fake source that hangs for 12 seconds: the call returned after **12.0 seconds**, not 8. `/chat` and `/demo/verify/deep`
+  both call it, so one hung service could hold a request for as long as that service took. It now returns at the deadline
+  (`KnowledgeGateway.DEADLINE_SECONDS = 8`) with the default for any source that has not answered; a straggler finishes in the background.
+- None of the adapters passed a `timeout` to `requests.get` (a connection that is accepted and never answered waits for the operating
+  system's limit, which is minutes). All of them now go through `fanus/adapters/_http.py` (8 seconds), and a test fails if one bypasses
+  it. `arxiv` and `wikipediaapi` use their own HTTP code, so only the deadline bounds them.
+- Three tests called the six live services (arXiv, PubMed, GitHub, ...), so the suite depended on the internet and on how fast those
+  services were that day. They are replaced by fake sources; the offline suite runs in about 4 seconds. One live smoke test remains
+  behind `FANUS_NETWORK_TESTS=1`.
+Tests: `tests/test_knowledge_gateway_perf.py` (7, one optional) and `tests/test_adapter_timeouts.py` (2); four deliberate mutations
+(the gateway waits for every thread, the helper adds no timeout, an adapter bypasses it, a failing source breaks the call) are each caught.

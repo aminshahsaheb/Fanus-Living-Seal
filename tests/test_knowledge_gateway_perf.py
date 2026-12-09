@@ -1,65 +1,87 @@
+"""F-39 and F-73: the gateway queries its six sources in parallel and honours a deadline.
+
+The sources are replaced by fakes: a unit test must not depend on arXiv, PubMed or GitHub being up, fast and reachable.
+A single optional smoke test against the live services runs only with FANUS_NETWORK_TESTS=1.
+"""
+import os
 import time
+
+import pytest
+
 from fanus.adapters.knowledge_gateway import KnowledgeGateway
+
+NAMES = ("arxiv", "crossref", "pubmed", "wikipedia", "github", "hn")
+
+
+class _Fake:
+    def __init__(self, delay=0.0, items=None, fail=False):
+        self.delay, self.items, self.fail = delay, items if items is not None else [{"title": "t"}], fail
+
+    def _run(self):
+        time.sleep(self.delay)
+        if self.fail:
+            raise RuntimeError("source is down")
+        return list(self.items)
+
+    def search(self, query, limit=3):
+        return self._run()
+
+    search_repos = search
+
+
+class _FakeWikipedia(_Fake):
+    def search(self, query):
+        time.sleep(self.delay)
+        return {"title": "t"}
+
+
+def gateway(delays=None, failing=()):
+    gw = KnowledgeGateway()
+    delays = delays or {}
+    for name in NAMES:
+        fake = _FakeWikipedia(delays.get(name, 0.0)) if name == "wikipedia" else _Fake(delays.get(name, 0.0), fail=name in failing)
+        setattr(gw, name, fake)
+    return gw
 
 
 def test_search_all_returns_all_six_sources():
     """F-39 regression: parallelization must not drop any source."""
-    gw = KnowledgeGateway()
-    results = gw.search_all("test query")
-    assert set(results.keys()) == {"arxiv", "crossref", "pubmed", "wikipedia", "github", "hn"}
+    results = gateway().search_all("q")
+    assert set(results) == set(NAMES)
+    assert all(results[name] for name in NAMES)
 
 
 def test_search_all_runs_concurrently_not_sequentially():
-    """F-39 regression: verifies PARALLELISM directly (not a fixed-seconds
-    threshold, which is fragile against real network variance). Measures
-    each adapter's OWN duration when run inside search_all's thread pool
-    (via monkeypatching) and compares the total wall-clock time against
-    the sum vs. the max of those durations."""
-    import unittest.mock as mock
-    gw = KnowledgeGateway()
-
-    durations = {}
-    real_arxiv = gw.arxiv.search
-    real_crossref = gw.crossref.search
-    real_pubmed = gw.pubmed.search
-    real_wikipedia = gw.wikipedia.search
-    real_github = gw.github.search_repos
-    real_hn = gw.hn.search
-
-    def wrap(name, fn):
-        def inner(*args, **kwargs):
-            start = time.time()
-            try:
-                return fn(*args, **kwargs)
-            finally:
-                durations[name] = time.time() - start
-        return inner
-
-    gw.arxiv.search = wrap("arxiv", real_arxiv)
-    gw.crossref.search = wrap("crossref", real_crossref)
-    gw.pubmed.search = wrap("pubmed", real_pubmed)
-    gw.wikipedia.search = wrap("wikipedia", real_wikipedia)
-    gw.github.search_repos = wrap("github", real_github)
-    gw.hn.search = wrap("hn", real_hn)
-
+    """Six sources of 0.3 s each take about 0.3 s together, not 1.8 s."""
     start = time.time()
-    gw.search_all("test query")
-    total = time.time() - start
-
-    sum_of_all = sum(durations.values())
-    max_single = max(durations.values())
-
-    # If truly parallel, total should be close to the slowest single
-    # adapter (+ some overhead), NOT anywhere near the sum of all six.
-    # Allow generous overhead (3s) for thread scheduling / GIL contention.
-    assert total < max_single + 3.0, (
-        f"total={total:.2f}s but max single adapter={max_single:.2f}s "
-        f"(sum of all={sum_of_all:.2f}s) -- looks sequential, not parallel"
-    )
+    gateway({name: 0.3 for name in NAMES}).search_all("q")
+    assert time.time() - start < 0.9
 
 
-def test_quick_search_still_works():
-    gw = KnowledgeGateway()
-    result = gw.quick_search("test")
-    assert "total_results" in result
-    assert "sources" in result
+def test_a_slow_source_cannot_hold_the_request_past_the_deadline():
+    """F-73: a source that hung used to hold the whole request however short the per-result timeout was."""
+    gw = gateway({"hn": 2.0})
+    start = time.time()
+    results = gw.search_all("q", deadline=0.4)
+    assert time.time() - start < 1.2
+    assert results["hn"] == [] and results["arxiv"] and results["github"]      # the default for the slow one, real answers for the rest
+
+
+def test_a_failing_source_gives_its_default_and_does_not_break_the_others():
+    results = gateway(failing=("pubmed",)).search_all("q")
+    assert results["pubmed"] == [] and results["arxiv"] and results["hn"]
+
+
+def test_the_default_deadline_is_the_documented_eight_seconds():
+    assert KnowledgeGateway.DEADLINE_SECONDS == 8
+
+
+def test_quick_search_summarises_the_fake_sources():
+    result = gateway().quick_search("q")
+    assert result["total_results"] == 6 and set(result["sources"]) == set(NAMES)
+
+
+@pytest.mark.skipif(os.environ.get("FANUS_NETWORK_TESTS") != "1", reason="live services: set FANUS_NETWORK_TESTS=1 to run")
+def test_live_smoke_quick_search_has_the_expected_shape():
+    result = KnowledgeGateway().quick_search("water")
+    assert "total_results" in result and "sources" in result

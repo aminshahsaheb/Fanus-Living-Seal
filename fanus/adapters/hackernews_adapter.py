@@ -1,4 +1,4 @@
-import requests
+from fanus.adapters._http import get as http_get
 
 
 class HackerNewsAdapter:
@@ -7,7 +7,7 @@ class HackerNewsAdapter:
         self.base = "https://hn.algolia.com/api/v1"
 
     def search(self, query, limit=5):
-        r = requests.get(self.base + "/search", params={
+        r = http_get(self.base + "/search", params={
             "query": query,
             "tags": "story",
             "hitsPerPage": limit

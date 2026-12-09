@@ -6,7 +6,7 @@ from fanus.adapters.github_adapter import GitHubAdapter
 from fanus.adapters.hackernews_adapter import HackerNewsAdapter
 
 
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
 
 
 class KnowledgeGateway:
@@ -19,10 +19,14 @@ class KnowledgeGateway:
         self.github = GitHubAdapter()
         self.hn = HackerNewsAdapter()
 
-    def search_all(self, query, limit=3):
-        # F-39: was sequential (6 blocking HTTP calls back to back, ~10s+
-        # total). Now runs all six adapters concurrently in threads so
-        # total time is roughly the SLOWEST single adapter, not the sum.
+    DEADLINE_SECONDS = 8
+
+    def search_all(self, query, limit=3, deadline=None):
+        # F-39: the six adapters run concurrently, so the total is about the slowest one, not the sum.
+        # F-73: and the total is capped. The old `with ThreadPoolExecutor` block waited for EVERY thread on exit, so a source
+        # that hung held the whole request however short the per-result timeout was. Now the call returns at the deadline with
+        # the default for any source that has not answered; a straggler thread finishes (or times out) in the background.
+        deadline = self.DEADLINE_SECONDS if deadline is None else deadline
         jobs = {
             "arxiv": (lambda: self.arxiv.search(query, limit), []),
             "crossref": (lambda: self.crossref.search(query, limit), []),
@@ -31,15 +35,17 @@ class KnowledgeGateway:
             "github": (lambda: self.github.search_repos(query, limit), []),
             "hn": (lambda: self.hn.search(query, limit), []),
         }
-        results = {}
-        with ThreadPoolExecutor(max_workers=6) as executor:
-            futures = {name: executor.submit(fn) for name, (fn, _default) in jobs.items()}
-            for name, future in futures.items():
-                _fn, default = jobs[name]
+        results = {name: default for name, (_fn, default) in jobs.items()}
+        executor = ThreadPoolExecutor(max_workers=6)
+        futures = {name: executor.submit(fn) for name, (fn, _default) in jobs.items()}
+        done, _pending = wait(futures.values(), timeout=deadline)
+        for name, future in futures.items():
+            if future in done:
                 try:
-                    results[name] = future.result(timeout=8)
+                    results[name] = future.result()
                 except Exception:
-                    results[name] = default
+                    pass                      # keep the default
+        executor.shutdown(wait=False, cancel_futures=True)
         return results
 
     def quick_search(self, query):

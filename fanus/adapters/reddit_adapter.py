@@ -1,4 +1,4 @@
-import requests
+from fanus.adapters._http import get as http_get
 
 
 class RedditAdapter:
@@ -9,7 +9,7 @@ class RedditAdapter:
 
     def search(self, query, limit=5, subreddit="all"):
         url = self.base + "/search.json"
-        r = requests.get(url, headers=self.headers, params={
+        r = http_get(url, headers=self.headers, params={
             "q": query, "limit": limit, "sort": "relevance"
         })
         posts = r.json().get("data", {}).get("children", [])
