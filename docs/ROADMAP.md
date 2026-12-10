@@ -170,7 +170,7 @@ checked here; a five-example probe agrees with the direction (F-69).
 | 2 | Box 2: hash-chain ledger and a head-hash baseline for `FanusIdentity.verify` | tamper detection needs a stored baseline | done in this patch |
 | 3 | `claim_support` placeholder, README wording, F-69 recorded as a measured gap | stops the response from implying support it does not compute | done in this patch |
 | 4 | A3 hygiene (pinned requirements, non-root Docker, CORS from the environment, CI) | does not block the above | nothing |
-| 5 | A4: F-35 governance rules, RFC hygiene (RFC-0015, RFC-0016) | old debt | nothing |
+| 5 | A4: F-35 governance rules, RFC hygiene (RFC-0015, RFC-0016) | old debt | done in this patch |
 | 6 | B1: reply-side memory read and retrieved sources (F-62), behind a flag | changes live behaviour | D6 answered yes |
 | 7 | Box 3: verdict-side memory read, behind a flag | needs the hash chain and attestation | step 2 |
 | 8 | Pre-registration file for the Witness (no model code) | the gate before any semantic experiment | D10 |

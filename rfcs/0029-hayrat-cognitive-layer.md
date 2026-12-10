@@ -1,4 +1,6 @@
-# RFC-0015: Hayrat Cognitive Layer
+# RFC-0029: Hayrat Cognitive Layer
+
+> This RFC was first numbered RFC-0015, which collided with the Event Replay Protocol (RFC-0015, cited by RFC-0017). It was renumbered 0029 and its file renamed. The text below is unchanged.
  
 ## 1. عنوان
 Hayrat Cognitive Layer – فعال‌سازی «حیرت» به عنوان یک حالت شناختی پیش از تولید پاسخ

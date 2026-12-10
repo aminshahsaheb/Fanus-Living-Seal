@@ -1,3 +1,5 @@
+> **Note.** This file is a copy of the source of `fanus/core/event_replay.py`; the protocol text is the module docstring below. It keeps its name because RFC-0017 cites it as RFC-0015.
+
 # fanus/core/event_replay.py
 """
 RFC-0015 — Event Replay Protocol (ERP)

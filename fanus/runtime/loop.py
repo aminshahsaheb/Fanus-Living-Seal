@@ -151,12 +151,22 @@ class FanusLoop:
             self.safety_bus.emit({"type": "LOCKED", "tick": self.tick_index, "reason": "high_collapse"})
             self.tick_index += 1
             return
+        # F-35: the governor computes rules; the loop obeys them, not only `locked`. A governor that reports no rules allows everything.
+        rules = governance.get("rules", {})
+        if not rules.get("allow_execution", True):
+            self.safety_bus.emit({"type": "EXECUTION_DISABLED", "tick": self.tick_index})
+            self.tick_index += 1
+            return
         self.safety_bus.emit({"type": "OK", "tick": self.tick_index, "autonomy": governance["autonomy_level"]})
 
         # 7. Execution (CONTROLLED BY STABILITY GATE + GOVERNANCE)
+        proposals = evolution_state.get("proposals", [])
+        if proposals and not rules.get("allow_evolution", True):
+            self.safety_bus.emit({"type": "EVOLUTION_WITHHELD", "tick": self.tick_index, "count": len(proposals)})
+            proposals = []
         execution_result = self.execution.execute({
             "decision": decision,
-            "proposals": evolution_state.get("proposals", []),
+            "proposals": proposals,
             "execution_limit": stability_state.get("execution_limit", 1.0)
         })
 
