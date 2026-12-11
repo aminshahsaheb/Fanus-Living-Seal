@@ -15,19 +15,23 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 dependencies = [
-    "groq",
-    "anthropic",
-    "openai",
-    "python-dotenv",
-    "arxiv",
-    "wikipedia-api",
-    "feedparser",
-    "requests",
-    "httpx",
-    "fastapi[standard]",
-    "uvicorn",
-    "google-api-python-client",
+    "groq>=1.7,<2",
+    "anthropic>=2.20,<3",
+    "openai>=3.66,<4",
+    "python-dotenv>=1.2,<2",
+    "arxiv>=4.1,<5",
+    "wikipedia-api>=0.17,<1",
+    "feedparser>=6.0,<7",
+    "requests>=2.34,<3",
+    "httpx>=0.29,<1",
+    "google-api-python-client>=2.204,<3",
+    "fastapi[standard]>=0.167,<1",
+    "uvicorn>=0.56,<1",
 ]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10"]
+
 
 [project.urls]
 Homepage = "https://github.com/aminshahsaheb/Fanus-Living-Seal"

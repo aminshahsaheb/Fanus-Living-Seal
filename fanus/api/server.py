@@ -32,11 +32,19 @@ app.include_router(decision_router)
 app.include_router(auto_router)
 app.include_router(demo_router)
 app.include_router(verify_router)
+
+
+def cors_origins():
+    """Browser origins allowed to call the API: FANUS_CORS_ORIGINS, a comma-separated list. Unset keeps the old default, any origin."""
+    origins = [origin.strip() for origin in os.environ.get("FANUS_CORS_ORIGINS", "*").split(",") if origin.strip()]
+    return origins or ["*"]
+
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=cors_origins(),
+    allow_methods=["GET", "POST", "OPTIONS"],      # the API has nothing else; "*" used to echo back whatever a preflight asked for
+    allow_headers=["Content-Type", "X-API-Key"],
 )
 
 SYSTEM_PROMPT = FanusIdentity().system_prompt()

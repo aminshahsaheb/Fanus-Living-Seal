@@ -6,32 +6,28 @@ on:
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: read
+
+# Deployment is not part of this file: FastAPI Cloud deploys every push to main by itself.
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.11', '3.12', '3.13']
 
     steps:
     - uses: actions/checkout@v4
 
-    - name: Set up Python
+    - name: Set up Python ${{ matrix.python-version }}
       uses: actions/setup-python@v5
       with:
-        python-version: '3.11'
+        python-version: ${{ matrix.python-version }}
 
     - name: Install dependencies
-      run: |
-        pip install -r requirements.txt
-        pip install pytest
+      run: pip install -r requirements-dev.txt
 
-    - name: Run tests
-      run: |
-        python -m pytest tests/ -v
-
-  deploy:
-    needs: test
-    runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main'
-
-    steps:
-    - name: Deploy to Railway
-      run: echo "Railway auto-deploys from main branch"
+    - name: Run tests (offline)
+      run: python -m pytest tests/ -q

@@ -13,7 +13,7 @@ Fānus is built by a single author working with several AI assistants. The vocab
 
 | Area | State |
 |------|-------|
-| Cognitive runtime (`fanus/`) runs end to end; 227 tests pass offline | ✓ |
+| Cognitive runtime (`fanus/`) runs end to end; 239 tests pass offline | ✓ |
 | Verify API deployed: `POST /demo/verify` (public, rate-limited), `POST /verify` and `/verify/deep` (API key) | ✓ |
 | Audit engine with separate truth, epistemic-quality and sycophancy scores | ✓ |
 | API-key authentication on every endpoint except `/`, `/status` and `/demo/*`: each router carries the dependency, so a new endpoint is protected by default (tested from the OpenAPI schema); fail-secure when no key is configured | ✓ |
@@ -72,7 +72,7 @@ The response carries separate scores for truth, epistemic quality and sycophancy
 | Verify | Audit engine, scoring, claim classifier, failure analyzer, benchmark runner | `fanus/audit/` |
 | API | FastAPI server and authentication | `fanus/api/` |
 
-Measured on the committed tree with `ast`: 162 Python files and 508 functions in `fanus/`, 12 memory modules, 6 gateway sources.
+Measured on the committed tree with `ast`: 162 Python files and 509 functions in `fanus/`, 12 memory modules, 6 gateway sources.
 
 ---
 
@@ -86,10 +86,11 @@ printf "GROQ_API_KEY=your_key\nFANUS_API_KEY=choose_a_long_random_string\n" > .e
 
 python3 -m fanus.main                      # interactive CLI
 uvicorn fanus.api.server:app --port 8000   # HTTP API
-python3 -m pytest -q                       # test suite
+pip install -r requirements-dev.txt        # adds pytest
+python3 -m pytest -q                       # test suite (offline)
 ```
 
-Without `FANUS_API_KEY`, the keyed endpoints answer 503 by design. Some tests call public APIs (arXiv, PubMed and others) and need network access. The engine is also published on PyPI: `pip install fanus-core`.
+Without `FANUS_API_KEY`, the keyed endpoints answer 503 by design. The tests run offline; `FANUS_NETWORK_TESTS=1` adds one live smoke test. Settings: `GROQ_API_KEY`, `FANUS_API_KEY`, and optionally `FANUS_CORS_ORIGINS` (comma-separated browser origins; unset allows any origin). The Docker image runs as a non-root user with a health check on `/status`. FastAPI Cloud deploys every push to `main` by itself; CI only runs the tests. The engine is also published on PyPI: `pip install fanus-core`.
 
 ---
 
