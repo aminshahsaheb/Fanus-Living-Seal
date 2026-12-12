@@ -74,3 +74,28 @@ def test_pyproject_is_valid_toml_and_lists_the_dev_extra():
     tomllib = pytest.importorskip("tomllib")
     parsed = tomllib.loads(read("pyproject.toml"))
     assert len(parsed["project"]["dependencies"]) == 12 and parsed["project"]["optional-dependencies"]["dev"]
+
+
+def test_the_floor_file_pins_exactly_the_lower_bounds():
+    """A lower bound is only a claim until something installs it. requirements-floor.txt is what the CI job `floor` installs."""
+    floors = {}
+    for line in requirement_lines(read("requirements-floor.txt")):
+        name, _, version = line.split("#")[0].strip().partition("==")
+        floors[name.lower()] = version
+    for line in requirement_lines(read("requirements.txt")):
+        name, spec = normalise(line)
+        lower = re.search(r">=(\d[\w.]*)", spec).group(1)
+        assert floors.get(name) == lower, f"{name}: lower bound {lower} but the floor file pins {floors.get(name)}"
+
+
+def test_ci_has_a_job_that_installs_the_floor_versions():
+    ci = read(".github/workflows/ci.yml")
+    assert re.search(r"(?m)^  floor:", ci) and "requirements-floor.txt" in ci
+
+
+def test_virtual_environments_are_ignored_and_the_readme_recommends_one():
+    import os
+    import subprocess
+    assert "python3 -m venv .venv" in read("README.md")
+    if os.path.isdir(ROOT / ".git"):
+        assert subprocess.run(["git", "check-ignore", "-q", ".venv/bin/python"], cwd=ROOT).returncode == 0

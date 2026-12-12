@@ -10,3 +10,6 @@ repo_dump/
 audit/
 # the ledger baseline, a corrupt state moved aside, and temporary files (F-71)
 fanus_state.json.*
+# virtual environments
+.venv/
+venv/

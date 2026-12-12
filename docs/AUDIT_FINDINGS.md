@@ -450,3 +450,18 @@ Tests: `tests/test_rfc_hygiene.py` (10; four deliberate mutations are each caugh
   `tools/failure_validator.py` and `tools/fanus_linter.py`, while `failures/` holds evaluation data (`failures/README.md` says so). The `fanus-presence`
   README still shows a keyed `/verify` curl; that is another repository (the public endpoint is `/demo/verify`).
 Tests: `tests/test_deployment_hygiene.py` (8), `tests/test_cors.py` (3), `tests/test_readme_numbers.py` (1); five deliberate mutations are each caught.
+
+## F-68 (addendum) — the first lower bounds were too strict, and a lower bound is a claim until something installs it
+The bounds in the first A3 patch used the newest versions the suite had run with as the lower bound (`openai>=3.66`, `anthropic>=2.20`, ...). On the
+owner's machine `pip install -r requirements-dev.txt` then moved `openai` from 2.41.0 to 3.67.0 and `opentelemetry-api` from 1.42.1 to 1.46.1, and pip
+reported conflicts with other tools installed in the same global environment (`litellm` requires `openai<3`, `opentelemetry-sdk` requires an exact
+`opentelemetry-api`). Fānus did not need those versions: the suite had already been green there on the older ones.
+Evidence for the new bounds, at both ends: the 239 tests passed in a clean virtual environment holding exactly the owner's earlier versions (`groq 1.5.0`,
+`anthropic 0.115.1`, `openai 2.41.0`, `fastapi 0.136.3`, `starlette 1.3.1`, `httpx 0.28.1`, `requests 2.33.1`, ...), and they pass on the newest versions
+(the owner's machine after the upgrade, and a clean environment here). Lower bounds are now those older versions, upper bounds the next major release.
+`requirements-floor.txt` pins exactly the lower bounds, the CI job `floor` installs it and runs the tests, and a test keeps the file consistent with
+`requirements.txt`, so the floor is tested on every push instead of being claimed. The README now recommends a virtual environment, and `.venv/` is
+git- and docker-ignored.
+Still open: `openai`, `anthropic`, `google-api-python-client` and `feedparser` are used only by adapters that no entry point reaches
+(`docs/REALITY_MAP.md`); they are candidates for optional extras once decision D7 (the dormant modules) is made.
+Tests: three added to `tests/test_deployment_hygiene.py` (the floor file, the CI job, the virtual environment); three deliberate mutations are each caught.

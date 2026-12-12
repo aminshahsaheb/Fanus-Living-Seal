@@ -13,7 +13,7 @@ Fānus is built by a single author working with several AI assistants. The vocab
 
 | Area | State |
 |------|-------|
-| Cognitive runtime (`fanus/`) runs end to end; 239 tests pass offline | ✓ |
+| Cognitive runtime (`fanus/`) runs end to end; 242 tests pass offline | ✓ |
 | Verify API deployed: `POST /demo/verify` (public, rate-limited), `POST /verify` and `/verify/deep` (API key) | ✓ |
 | Audit engine with separate truth, epistemic-quality and sycophancy scores | ✓ |
 | API-key authentication on every endpoint except `/`, `/status` and `/demo/*`: each router carries the dependency, so a new endpoint is protected by default (tested from the OpenAPI schema); fail-secure when no key is configured | ✓ |
@@ -81,6 +81,7 @@ Measured on the committed tree with `ast`: 162 Python files and 509 functions in
 ```bash
 git clone https://github.com/aminshahsaheb/Fanus-Living-Seal
 cd Fanus-Living-Seal
+python3 -m venv .venv && source .venv/bin/activate   # keeps these dependencies away from your other tools
 pip install -r requirements.txt
 printf "GROQ_API_KEY=your_key\nFANUS_API_KEY=choose_a_long_random_string\n" > .env
 

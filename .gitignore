@@ -26,3 +26,6 @@ review_step112_114.tar.gz
 review_step112_114/
 # the ledger baseline, a corrupt state moved aside, and temporary files (F-71)
 fanus_state.json.*
+# virtual environments
+.venv/
+venv/
