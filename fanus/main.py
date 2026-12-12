@@ -2,6 +2,7 @@ import os
 from fanus.core.identity import FanusIdentity
 from fanus.runtime.loop import FanusLoop
 from fanus.adapters.groq_adapter import GroqAdapter, LLM_UNAVAILABLE_MESSAGE
+from fanus.memory.recall import build_context_block, memory_prompt_enabled, recall
 from fanus.memory.pipeline import MemoryPipeline
 from fanus.adapters.knowledge_gateway import KnowledgeGateway
 from fanus.cognitive.orchestrator import CognitiveOrchestrator
@@ -24,11 +25,16 @@ class FanusSystem:
         self.isp = ISPController()
 
     def run_once(self, user_input):
+        use_context = memory_prompt_enabled()
+        notes = recall(self.memory, user_input) if use_context else []
         self.memory.process(user_input, "user", 1.0)
         knowledge = self.gateway.quick_search(user_input)
         self.loop._tick()
         identity = self.loop.identity.evaluate()
         enriched = SYSTEM_PROMPT + " [sources: " + str(knowledge["total_results"]) + "]"
+        block = build_context_block(notes, knowledge.get("items", [])) if use_context else ""
+        if block:
+            enriched += "\n\n" + block
         llm_error = False
         try:
             response = self.llm.generate(enriched, user_input)

@@ -48,7 +48,22 @@ class KnowledgeGateway:
         executor.shutdown(wait=False, cancel_futures=True)
         return results
 
+    @staticmethod
+    def compact_items(results, per_source=2, max_items=8):
+        """F-62: the content of the results used to be thrown away; this keeps a title, a short snippet and a url per item."""
+        items = []
+        for source, found in results.items():
+            entries = found if isinstance(found, list) else ([found] if found else [])
+            for entry in entries[:per_source]:
+                if not isinstance(entry, dict):
+                    entry = {"title": str(entry)}
+                title = " ".join(str(entry.get("title") or entry.get("name") or "").split())[:160]
+                snippet = " ".join(str(entry.get("summary") or entry.get("description") or "").split())[:200]
+                if title or snippet:
+                    items.append({"source": source, "title": title, "snippet": snippet, "url": str(entry.get("url") or "")[:200]})
+        return items[:max_items]
+
     def quick_search(self, query):
         results = self.search_all(query, limit=2)
         total = sum(len(v) if isinstance(v, list) else (1 if v else 0) for v in results.values())
-        return {"query": query, "total_results": total, "sources": list(results.keys())}
+        return {"query": query, "total_results": total, "sources": list(results.keys()), "items": self.compact_items(results)}

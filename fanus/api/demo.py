@@ -27,6 +27,7 @@ async def demo_chat(req: DemoRequest, request: Request):
     from fanus.core.identity import FanusIdentity
     from fanus.runtime.loop import FanusLoop
     from fanus.adapters.groq_adapter import GroqAdapter, LLM_UNAVAILABLE_MESSAGE
+    from fanus.memory.recall import build_context_block, memory_prompt_enabled
     from fanus.memory.pipeline import MemoryPipeline
     from fanus.adapters.knowledge_gateway import KnowledgeGateway
     from fanus.cognitive.guardian_pipeline import run_guardians
@@ -59,6 +60,10 @@ async def demo_chat(req: DemoRequest, request: Request):
     identity = loop.identity.evaluate()
     system_prompt = FanusIdentity().system_prompt()
     enriched = system_prompt + " [sources: " + str(knowledge["total_results"]) + "]"
+    items = knowledge.get("items", []) if memory_prompt_enabled() else []      # an anonymous visitor has no stored memory, only sources
+    block = build_context_block([], items)
+    if block:
+        enriched += "\n\n" + block
 
     llm_error = False
     try:
@@ -83,6 +88,7 @@ async def demo_chat(req: DemoRequest, request: Request):
         "fi_score": fi["Fi_score"],
         "fi_type": fi["Fi_type"],
         "sources": knowledge["total_results"],
+        "sources_shown": len(items),
         "rate_limited": False
     }
 

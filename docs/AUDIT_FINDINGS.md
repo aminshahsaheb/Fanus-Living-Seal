@@ -465,3 +465,20 @@ git- and docker-ignored.
 Still open: `openai`, `anthropic`, `google-api-python-client` and `feedparser` are used only by adapters that no entry point reaches
 (`docs/REALITY_MAP.md`); they are candidates for optional extras once decision D7 (the dormant modules) is made.
 Tests: three added to `tests/test_deployment_hygiene.py` (the floor file, the CI job, the virtual environment); three deliberate mutations are each caught.
+
+## F-62 and B1 (implemented behind a flag, off by default)
+**F-62** Retrieved knowledge never reached the model. `KnowledgeGateway.quick_search` built the results and returned only `total_results` and the
+source names, so the content was lost inside the gateway before any caller saw it, and all three chat entry points appended only `[sources: N]`.
+`quick_search` now also returns `items` (a title, a short snippet and a url per item, at most eight), and the prompt can carry them.
+**B1** With `FANUS_MEMORY_PROMPT=1` (read at request time; any other value, or unset, leaves the prompt exactly as it was) a reply can use notes
+stored earlier and the retrieved sources. The rules, each with tests: what the system itself said (source `fanus`, `groq`, ...) is never recalled, because
+no component may certify itself (F-54); a user's statement is recalled labelled "unverified" and only a FACT from an independent source goes without
+that label; recall runs **before** the new message is stored, or the message being answered would be "remembered"; recalled text is untrusted data,
+so whitespace is collapsed, it is quoted (JSON), its length is bounded (240 characters per note, 1,800 for the block) and the prompt says it is not
+instructions; the demo endpoint has no stored memory and shows only sources. `/chat` also reports `recalled` and `sources_shown`.
+This is the reply-side read. The verdict-side read (a verdict that depends on attested beliefs, which is what would fill the behaviour channel of F-55)
+is a different step (`docs/ROADMAP.md`, box 3) and is not built.
+Limits: relevance is lexical (shared content words), not meaning; a stored note can be relevant and wrong, which is why it carries the unverified label;
+nothing measures whether the model uses the notes well. Whether to switch the flag on in production is the owner's decision (decision D6 said yes).
+Tests: `tests/test_recall_chat.py` (8, through `/chat` with a capturing model) and `tests/test_recall.py` (11); seven deliberate mutations are each caught
+(own replies recalled, no unverified label, no quoting, no size cap, flag ignored, sources not shown, recall after the message is stored).

@@ -87,6 +87,9 @@ def _tokens(text: str):
     return {t for t in re.findall(r"\w+", normalize_fa(text or "").lower()) if len(t) >= 3 and t not in _STOP}
 
 
+content_tokens = _tokens      # the public name: other modules (recall) share one definition of a content word
+
+
 def context_supports(claim: str, context: str) -> bool:
     """Lexical relevance: at least two shared content words and a quarter of the claim's content words."""
     claim_tokens, context_tokens = _tokens(claim), _tokens(context)

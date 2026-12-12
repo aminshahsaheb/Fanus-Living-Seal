@@ -13,13 +13,14 @@ Fānus is built by a single author working with several AI assistants. The vocab
 
 | Area | State |
 |------|-------|
-| Cognitive runtime (`fanus/`) runs end to end; 242 tests pass offline | ✓ |
+| Cognitive runtime (`fanus/`) runs end to end; 261 tests pass offline | ✓ |
 | Verify API deployed: `POST /demo/verify` (public, rate-limited), `POST /verify` and `/verify/deep` (API key) | ✓ |
 | Audit engine with separate truth, epistemic-quality and sycophancy scores | ✓ |
 | API-key authentication on every endpoint except `/`, `/status` and `/demo/*`: each router carries the dependency, so a new endpoint is protected by default (tested from the OpenAPI schema); fail-secure when no key is configured | ✓ |
 | Memory never certifies the system's own output or a user's bare assertion as `FACT`, and repetition does not promote a claim (tests) | ✓ |
 | Identity tamper check works against a stored hash; without one it reports `BASELINE_ESTABLISHED`, never `PASSED` (state hash only; the baseline is not persisted yet) | ◐ |
 | The ledger is a hash chain with a stored head-hash baseline: changed text, reordering, deletion and truncation are detected on load and shown as `ledger_integrity` in `/status`; someone who rewrites both files, or the mutable `verified` flag, is not covered | ◐ |
+| A reply can use stored notes and retrieved sources (`FANUS_MEMORY_PROMPT=1`, off by default): quoted, bounded and labelled, the system's own output is never recalled, relevance is lexical | ◐ |
 | Deterministic continuity comparison with five verdicts (`fanus/continuity/`, library only, no endpoint): the 12 Phase 0 transitions are classified correctly and an in-place rewrite is `UNDECIDABLE` | ◐ |
 | Provenance is verified rather than declared (a declared source label is currently trusted) | ◌ |
 | Memory persistence: ledger and beliefs are saved to a local JSON file and restored on start; anonymous `/demo/*` input is never persisted (whether the hosted container keeps the file across redeploys is not verified) | ◐ |
@@ -72,7 +73,7 @@ The response carries separate scores for truth, epistemic quality and sycophancy
 | Verify | Audit engine, scoring, claim classifier, failure analyzer, benchmark runner | `fanus/audit/` |
 | API | FastAPI server and authentication | `fanus/api/` |
 
-Measured on the committed tree with `ast`: 162 Python files and 509 functions in `fanus/`, 12 memory modules, 6 gateway sources.
+Measured on the committed tree with `ast`: 163 Python files and 518 functions in `fanus/`, 12 memory modules, 6 gateway sources.
 
 ---
 
@@ -91,7 +92,7 @@ pip install -r requirements-dev.txt        # adds pytest
 python3 -m pytest -q                       # test suite (offline)
 ```
 
-Without `FANUS_API_KEY`, the keyed endpoints answer 503 by design. The tests run offline; `FANUS_NETWORK_TESTS=1` adds one live smoke test. Settings: `GROQ_API_KEY`, `FANUS_API_KEY`, and optionally `FANUS_CORS_ORIGINS` (comma-separated browser origins; unset allows any origin). The Docker image runs as a non-root user with a health check on `/status`. FastAPI Cloud deploys every push to `main` by itself; CI only runs the tests. The engine is also published on PyPI: `pip install fanus-core`.
+Without `FANUS_API_KEY`, the keyed endpoints answer 503 by design. The tests run offline; `FANUS_NETWORK_TESTS=1` adds one live smoke test. Settings: `GROQ_API_KEY`, `FANUS_API_KEY`, and optionally `FANUS_CORS_ORIGINS` (comma-separated browser origins; unset allows any origin). `FANUS_MEMORY_PROMPT=1` lets a reply use stored notes and retrieved sources (off by default). The Docker image runs as a non-root user with a health check on `/status`. FastAPI Cloud deploys every push to `main` by itself; CI only runs the tests. The engine is also published on PyPI: `pip install fanus-core`.
 
 ---
 

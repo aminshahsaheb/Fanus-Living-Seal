@@ -7,6 +7,7 @@ from fanus.core.identity import FanusIdentity
 from fanus.runtime.loop import FanusLoop
 from fanus.adapters.groq_adapter import GroqAdapter, LLM_UNAVAILABLE_MESSAGE
 from fanus.memory.pipeline import MemoryPipeline
+from fanus.memory.recall import build_context_block, memory_prompt_enabled, recall
 from fanus.adapters.knowledge_gateway import KnowledgeGateway
 from fanus.cognitive.orchestrator import CognitiveOrchestrator
 from fanus.cognitive.negar_detector import NegarDetector
@@ -75,6 +76,8 @@ def status():
 
 @app.post("/chat")
 def chat(req: ChatRequest, background_tasks: BackgroundTasks, _: bool = Depends(verify_api_key)):
+    use_context = memory_prompt_enabled()
+    notes = recall(memory, req.message) if use_context else []     # before the new message is stored, or it would be "remembered"
     memory.process(req.message, "user", 1.0)
     knowledge = gateway.quick_search(req.message)
     # F-38/F-43: loop._tick() moved to a background task (runs AFTER the
@@ -87,6 +90,10 @@ def chat(req: ChatRequest, background_tasks: BackgroundTasks, _: bool = Depends(
     # request's critical path.
     identity = loop.identity.evaluate()
     enriched = SYSTEM_PROMPT + " [sources: " + str(knowledge["total_results"]) + "]"
+    items = knowledge.get("items", []) if use_context else []
+    block = build_context_block(notes, items) if use_context else ""
+    if block:
+        enriched += "\n\n" + block
     llm_error = False
     try:
         response = llm.generate(enriched, req.message)
@@ -107,7 +114,9 @@ def chat(req: ChatRequest, background_tasks: BackgroundTasks, _: bool = Depends(
         "arrogance": guardians["arrogance"],
         "fi_score": guardians["fi_score"],
         "fi_type": guardians["fi_type"],
-        "sources": knowledge["total_results"]
+        "sources": knowledge["total_results"],
+        "recalled": len(notes),
+        "sources_shown": len(items)
     }
 
 @app.get("/memory")
