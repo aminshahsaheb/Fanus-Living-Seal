@@ -1,3 +1,4 @@
+import logging
 from fastapi import APIRouter, Request
 from pydantic import BaseModel
 from collections import defaultdict
@@ -26,7 +27,7 @@ async def demo_chat(req: DemoRequest, request: Request):
     import os
     from fanus.core.identity import FanusIdentity
     from fanus.runtime.loop import FanusLoop
-    from fanus.adapters.groq_adapter import GroqAdapter, LLM_UNAVAILABLE_MESSAGE
+    from fanus.adapters.groq_adapter import GroqAdapter, LLM_UNAVAILABLE_MESSAGE, describe_error
     from fanus.memory.recall import build_context_block, memory_prompt_enabled
     from fanus.memory.pipeline import MemoryPipeline
     from fanus.adapters.knowledge_gateway import KnowledgeGateway
@@ -68,7 +69,8 @@ async def demo_chat(req: DemoRequest, request: Request):
     llm_error = False
     try:
         response = llm.generate(enriched, req.message)
-    except Exception:
+    except Exception as error:
+        logging.getLogger("fanus.llm").warning("LLM call failed: %s", describe_error(error))
         llm_error = True
         response = LLM_UNAVAILABLE_MESSAGE
     if not llm_error:

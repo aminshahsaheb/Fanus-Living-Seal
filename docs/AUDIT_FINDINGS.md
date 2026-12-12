@@ -482,3 +482,12 @@ Limits: relevance is lexical (shared content words), not meaning; a stored note 
 nothing measures whether the model uses the notes well. Whether to switch the flag on in production is the owner's decision (decision D6 said yes).
 Tests: `tests/test_recall_chat.py` (8, through `/chat` with a capturing model) and `tests/test_recall.py` (11); seven deliberate mutations are each caught
 (own replies recalled, no unverified label, no quoting, no size cap, flag ignored, sources not shown, recall after the message is stored).
+
+## F-65 (addendum) — an LLM failure must stay out of the reply but not vanish
+A2 removed the exception text from the reply (right for an anonymous caller) but also threw the reason away: the three `except Exception:` blocks logged
+nothing, so when the owner's CLI answered every message with the fixed "the model is unavailable" line there was no way to see why (a missing key, a
+rejected key, a retired model name, the network). Now the reason goes to the operator and never to the client: the API writes it to the server log
+(`fanus.llm`, WARNING), the CLI prints `[model error] ...` to stderr, and the CLI says at start when `GROQ_API_KEY` is not set. `describe_error` builds
+the line: the class and the message on one line, at most 300 characters, with anything that looks like a key (`gsk_...`, `sk-...`, any 32-character token)
+replaced by `[redacted]`.
+Tests: `tests/test_llm_error_visibility.py` (9); five deliberate mutations are each caught (the first run of the mutations left one alive: the generic 32-character rule had no test of its own, so a short prefixed key and a long unprefixed token are tested separately).

@@ -1,3 +1,4 @@
+import logging
 import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -5,7 +6,7 @@ from pydantic import BaseModel
 from fanus.cognitive.guardian_pipeline import run_guardians
 from fanus.core.identity import FanusIdentity
 from fanus.runtime.loop import FanusLoop
-from fanus.adapters.groq_adapter import GroqAdapter, LLM_UNAVAILABLE_MESSAGE
+from fanus.adapters.groq_adapter import GroqAdapter, LLM_UNAVAILABLE_MESSAGE, describe_error
 from fanus.memory.pipeline import MemoryPipeline
 from fanus.memory.recall import build_context_block, memory_prompt_enabled, recall
 from fanus.adapters.knowledge_gateway import KnowledgeGateway
@@ -97,7 +98,8 @@ def chat(req: ChatRequest, background_tasks: BackgroundTasks, _: bool = Depends(
     llm_error = False
     try:
         response = llm.generate(enriched, req.message)
-    except Exception:
+    except Exception as error:
+        logging.getLogger("fanus.llm").warning("LLM call failed: %s", describe_error(error))
         llm_error = True
         response = LLM_UNAVAILABLE_MESSAGE
     if not llm_error:

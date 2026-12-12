@@ -1,7 +1,8 @@
 import os
+import sys
 from fanus.core.identity import FanusIdentity
 from fanus.runtime.loop import FanusLoop
-from fanus.adapters.groq_adapter import GroqAdapter, LLM_UNAVAILABLE_MESSAGE
+from fanus.adapters.groq_adapter import GroqAdapter, LLM_UNAVAILABLE_MESSAGE, describe_error
 from fanus.memory.recall import build_context_block, memory_prompt_enabled, recall
 from fanus.memory.pipeline import MemoryPipeline
 from fanus.adapters.knowledge_gateway import KnowledgeGateway
@@ -38,7 +39,8 @@ class FanusSystem:
         llm_error = False
         try:
             response = self.llm.generate(enriched, user_input)
-        except Exception:
+        except Exception as error:
+            print(f"[model error] {describe_error(error)}", file=sys.stderr)
             llm_error = True
             response = LLM_UNAVAILABLE_MESSAGE
         if llm_error:
@@ -63,6 +65,8 @@ class FanusSystem:
         return response, mode, stab, cognitive
 
     def run_interactive(self):
+        if not os.environ.get("GROQ_API_KEY"):
+            print("[setup] GROQ_API_KEY is not set (looked in the environment and in .env): every answer will fail.", file=sys.stderr)
         print("Fanus is ready.")
         while True:
             user_input = input("You: ")
