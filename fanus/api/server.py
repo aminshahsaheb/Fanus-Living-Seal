@@ -6,7 +6,7 @@ from pydantic import BaseModel
 from fanus.cognitive.guardian_pipeline import run_guardians
 from fanus.core.identity import FanusIdentity
 from fanus.runtime.loop import FanusLoop
-from fanus.adapters.groq_adapter import GroqAdapter, LLM_UNAVAILABLE_MESSAGE, describe_error
+from fanus.adapters.groq_adapter import GroqAdapter, LLM_UNAVAILABLE_MESSAGE, describe_error, llm_state
 from fanus.memory.pipeline import MemoryPipeline
 from fanus.memory.recall import build_context_block, memory_prompt_enabled, recall
 from fanus.adapters.knowledge_gateway import KnowledgeGateway
@@ -23,7 +23,7 @@ from fanus.api.decision import router as decision_router
 from fanus.api.automation import router as auto_router
 from fanus.api.demo import router as demo_router
 from fanus.api.verify import router as verify_router
-from fanus.api.verify import router as verify_router
+from fanus.api.llm import router as llm_router
 app = FastAPI(title="Fanus API", version="1.0.0")
 
 app.include_router(knowledge_router)
@@ -34,6 +34,7 @@ app.include_router(decision_router)
 app.include_router(auto_router)
 app.include_router(demo_router)
 app.include_router(verify_router)
+app.include_router(llm_router)
 
 
 def cors_origins():
@@ -72,7 +73,8 @@ def status():
         "stability": identity["stability"],
         "safety": not loop.hard_guard.locked,
         "memory_size": memory.ledger.size(),
-        "ledger_integrity": memory.integrity["status"]
+        "ledger_integrity": memory.integrity["status"],
+        "llm": llm_state()
     }
 
 @app.post("/chat")

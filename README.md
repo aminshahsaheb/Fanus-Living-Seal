@@ -13,7 +13,7 @@ Fānus is built by a single author working with several AI assistants. The vocab
 
 | Area | State |
 |------|-------|
-| Cognitive runtime (`fanus/`) runs end to end; 270 tests pass offline | ✓ |
+| Cognitive runtime (`fanus/`) runs end to end; 294 tests pass offline | ✓ |
 | Verify API deployed: `POST /demo/verify` (public, rate-limited), `POST /verify` and `/verify/deep` (API key) | ✓ |
 | Audit engine with separate truth, epistemic-quality and sycophancy scores | ✓ |
 | API-key authentication on every endpoint except `/`, `/status` and `/demo/*`: each router carries the dependency, so a new endpoint is protected by default (tested from the OpenAPI schema); fail-secure when no key is configured | ✓ |
@@ -73,7 +73,7 @@ The response carries separate scores for truth, epistemic quality and sycophancy
 | Verify | Audit engine, scoring, claim classifier, failure analyzer, benchmark runner | `fanus/audit/` |
 | API | FastAPI server and authentication | `fanus/api/` |
 
-Measured on the committed tree with `ast`: 163 Python files and 519 functions in `fanus/`, 12 memory modules, 6 gateway sources.
+Measured on the committed tree with `ast`: 164 Python files and 524 functions in `fanus/`, 12 memory modules, 6 gateway sources.
 
 ---
 
@@ -92,7 +92,7 @@ pip install -r requirements-dev.txt        # adds pytest
 python3 -m pytest -q                       # test suite (offline)
 ```
 
-Without `FANUS_API_KEY`, the keyed endpoints answer 503 by design. The tests run offline; `FANUS_NETWORK_TESTS=1` adds one live smoke test. Settings: `GROQ_API_KEY`, `FANUS_API_KEY`, and optionally `FANUS_CORS_ORIGINS` (comma-separated browser origins; unset allows any origin). `FANUS_MEMORY_PROMPT=1` lets a reply use stored notes and retrieved sources (off by default). If the model does not answer, the API returns a fixed message and writes the reason to its log (logger `fanus.llm`); the CLI prints the reason to stderr and says at start when `GROQ_API_KEY` is not set. The Docker image runs as a non-root user with a health check on `/status`. FastAPI Cloud deploys every push to `main` by itself; CI only runs the tests. The engine is also published on PyPI: `pip install fanus-core`.
+Without `FANUS_API_KEY`, the keyed endpoints answer 503 by design. The tests run offline; `FANUS_NETWORK_TESTS=1` adds one live smoke test. Settings: `GROQ_API_KEY`, `FANUS_API_KEY`, and optionally `FANUS_CORS_ORIGINS` (comma-separated browser origins; unset allows any origin). `FANUS_MEMORY_PROMPT=1` lets a reply use stored notes and retrieved sources (off by default). If the model does not answer, the API returns a fixed message and writes the reason to its log (logger `fanus.llm`); the CLI prints the reason to stderr and says at start when `GROQ_API_KEY` is not set. `GROQ_MODEL` chooses the model (the default, `groq/compound`, is not available to every account: `python3 scripts/groq_models.py` lists the ids your key can use). `/status` shows `llm` (`ok`, `failing` with the error class, or `unknown` until the first call) and, with the API key, `GET /llm/models` lists the models the server's key can use and `POST /llm/check` (optionally `?model=<id>`) makes one real call to the model. The Docker image runs as a non-root user with a health check on `/status`. FastAPI Cloud deploys every push to `main` by itself; CI only runs the tests. The engine is also published on PyPI: `pip install fanus-core`.
 
 ---
 

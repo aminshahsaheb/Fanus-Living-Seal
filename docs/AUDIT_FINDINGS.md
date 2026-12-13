@@ -491,3 +491,19 @@ rejected key, a retired model name, the network). Now the reason goes to the ope
 the line: the class and the message on one line, at most 300 characters, with anything that looks like a key (`gsk_...`, `sk-...`, any 32-character token)
 replaced by `[redacted]`.
 Tests: `tests/test_llm_error_visibility.py` (9); five deliberate mutations are each caught (the first run of the mutations left one alive: the generic 32-character rule had no test of its own, so a short prefixed key and a long unprefixed token are tested separately).
+
+## F-75 — the chat model was hard-coded, unavailable to the owner's account, and an LLM outage was invisible (fixed)
+**What happened.** The owner's CLI and the live `/demo/chat` answered every message with the fixed "the model is unavailable" line. Two faults sat on top of each
+other: the `GROQ_API_KEY` in `.env` was rejected (401 Invalid API Key), and, with a new valid key, the model hard-coded in `GroqAdapter` (`groq/compound`)
+answered 404 `model_not_found` ("does not exist or you do not have access to it"). The Groq console listed two keys, one never used and one last used on
+14 September 2026. That points to a chat that has not answered since about then (an inference from the dates, not a proof). Before A2 the error text was returned
+as an ordinary reply and stored as a claim, so nobody saw it; after A2 the reason was hidden from the client and, until the F-65 addendum, from the operator too.
+**Fix.** `GROQ_MODEL` chooses the model (unset or blank keeps the old default, which is now a named constant), `scripts/groq_models.py` lists the ids a key can use,
+and the CLI prints the model at start. The adapter records the time of its last success and the **class** of its last error (never the message), and `/status`
+shows it as `llm`: `ok`, `failing` with the error class (`AuthenticationError` and `NotFoundError` need different fixes), or `unknown` until the first call after
+a start. `POST /llm/check` (API key required, optionally `?model=<id>` to try one without a redeploy) makes one real, tiny call and returns `ok`, the model and the error class, and `GET /llm/models` (API key required) lists the model ids the server's key can use, asked from the server's own network: from the owner's Mac the listing was refused with 403 "Access denied. Please check your network settings", which is a network-level refusal (a VPN or proxy exit, or an unsupported region; an inference from the message and from two earlier calls from the same machine that did reach the API). The state is process-wide because
+`/demo/chat` builds a new adapter for each request, and it describes only the configured model: trying a candidate with `/llm/check?model=<id>` does not change it (the first version let a failing candidate turn `/status` to `failing`; the local rehearsal of the diagnostic command showed it).
+**Limits.** The state is `unknown` until something calls the model, so an idle server that has just started cannot say; `/llm/check` is the on-demand answer. The
+default model is unchanged because the right one depends on what the owner's key can use; it is for the owner to set.
+Tests: `tests/test_llm_health.py` (24); eleven deliberate mutations are each caught (the first model-id rule let `../../etc` through, which is harmless because the id only travels in a JSON body, but no real id starts with a dot or contains `..`). The red run was not a behavioural red (every test depends on the new
+attribute); the failure itself was measured by the owner on his machine.

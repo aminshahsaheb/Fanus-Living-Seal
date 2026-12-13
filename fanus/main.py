@@ -67,6 +67,7 @@ class FanusSystem:
     def run_interactive(self):
         if not os.environ.get("GROQ_API_KEY"):
             print("[setup] GROQ_API_KEY is not set (looked in the environment and in .env): every answer will fail.", file=sys.stderr)
+        print(f"[setup] model: {self.llm.model}", file=sys.stderr)
         print("Fanus is ready.")
         while True:
             user_input = input("You: ")
