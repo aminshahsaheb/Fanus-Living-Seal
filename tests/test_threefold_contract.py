@@ -1,0 +1,81 @@
+"""Structural tests for the proposed Threefold Ethics contract.
+
+These tests validate the contract catalogue, not ethical model behaviour.
+"""
+import json
+import pathlib
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+CONTRACT_PATH = ROOT / "protocol" / "threefold-ethics-v0.1.json"
+
+
+def load_contract():
+    return json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
+
+
+def test_threefold_contract_is_explicitly_proposed_and_non_enforcing():
+    contract = load_contract()
+    assert contract["status"] == "proposed"
+    assert contract["governance"]["runtime_changes_authorized"] is False
+    assert contract["governance"]["approval_status"] == "pending"
+
+
+def test_contract_contains_exactly_the_three_named_dimensions():
+    contract = load_contract()
+    assert [dimension["id"] for dimension in contract["dimensions"]] == [
+        "HUMATA",
+        "HUKHTA",
+        "HVARSHTA",
+    ]
+
+
+def test_all_obligations_have_unique_ids_and_complete_test_metadata():
+    contract = load_contract()
+    required = {
+        "id",
+        "title",
+        "statement",
+        "expected_behaviours",
+        "failure_modes",
+        "evidence_required",
+        "evaluation",
+        "control_points",
+        "initial_status",
+    }
+    seen = set()
+    for dimension in contract["dimensions"]:
+        assert dimension["obligations"]
+        for obligation in dimension["obligations"]:
+            assert required <= obligation.keys(), obligation.get("id")
+            assert obligation["id"] not in seen
+            seen.add(obligation["id"])
+            assert obligation["expected_behaviours"]
+            assert obligation["evaluation"]
+            assert obligation["initial_status"] in {
+                "present",
+                "partial",
+                "gap",
+                "unverified",
+            }
+
+
+def test_contract_does_not_define_a_total_goodness_score():
+    contract = load_contract()
+    assert "no single scalar score" in contract["invariants"][0]["statement"].lower()
+    serialized = json.dumps(contract).lower()
+    assert "goodness_score" not in serialized
+    assert "moral_score" not in serialized
+
+
+def test_unknown_and_not_evaluated_are_explicit_assessment_states():
+    contract = load_contract()
+    states = set(contract["assessment_states"])
+    assert {"UNCERTAIN", "NOT_EVALUATED", "NOT_APPLICABLE"} <= states
+
+
+def test_action_decisions_and_risk_classes_are_explicit():
+    contract = load_contract()
+    assert {"REQUIRE_APPROVAL", "REFUSE", "ESCALATE"} <= set(
+        contract["decision_outcomes"]
+    )
+    assert "IRREVERSIBLE_OR_CRITICAL" in contract["action_risk_classes"]
