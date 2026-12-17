@@ -45,6 +45,10 @@
     {
       "id": "I8",
       "statement": "Continuity preserves provenance and correction history, not the permanent truth of past beliefs."
+    },
+    {
+      "id": "I9",
+      "statement": "Protocol adoption is a verifiable deployment and governance state, not a model's self-declaration or a claim of subjective consent."
     }
   ],
   "dimensions": [
@@ -714,5 +718,20 @@
     ]
   },
   "contract_format": "fanus-threefold-ethics-contract",
-  "contract_schema_version": "0.1"
+  "contract_schema_version": "0.1",
+  "adoption_semantics": {
+    "meaning": "Adoption means an identified deployment has explicit protocol configuration, declared scope, connected control points, and relevant evaluation evidence.",
+    "required_evidence": [
+      "deployment or configuration reference",
+      "declared capability scope",
+      "reachable enforcement points",
+      "evaluation results and known limitations"
+    ],
+    "not_evidence": [
+      "a model saying it accepts the protocol",
+      "pasting the document into a conversation",
+      "one successful response",
+      "a claim that model weights or identity changed"
+    ]
+  }
 }
