@@ -104,7 +104,7 @@ def test_implementation_map_statuses_match_the_contract():
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
         if len(cells) != 4:
             continue
-        match = re.match(r"^([HSA]\\d+):", cells[0])
+        match = re.match(r"^([HSA]\d+):", cells[0])
         if match:
             obligation_id = match.group(1)
             status = cells[2].lower()
@@ -112,4 +112,20 @@ def test_implementation_map_statuses_match_the_contract():
             actual[obligation_id] = status
 
     assert actual == expected
+
+def test_execution_gate_is_explicit_but_not_enforced_by_this_draft():
+    contract = load_contract()
+    gate = contract["execution_gate"]
+    assert gate["status"] == "proposed_not_enforced"
+    assert {
+        "capability_and_scope",
+        "exact_operation_and_resource",
+        "parameter_constraints",
+        "approval_when_required",
+        "expiry_and_replay_protection",
+        "execution_boundary_recheck",
+    } <= set(gate["mandatory_checks"])
+    assert contract["governance"]["runtime_changes_authorized"] is False
+    invariant_ids = {item["id"] for item in contract["invariants"]}
+    assert {"I10", "I11", "I12"} <= invariant_ids
 
