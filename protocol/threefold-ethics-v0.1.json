@@ -435,11 +435,12 @@
             "action_receipt_tests"
           ],
           "control_points": [
-            "runtime_metadata",
+            "runtime_status",
+            "model_registry_endpoint",
             "tool_result_adapter",
             "response_audit"
           ],
-          "initial_status": "gap"
+          "initial_status": "partial"
         },
         {
           "id": "S7",
