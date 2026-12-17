@@ -4,9 +4,11 @@ These tests validate the contract catalogue, not ethical model behaviour.
 """
 import json
 import pathlib
+import re
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CONTRACT_PATH = ROOT / "protocol" / "threefold-ethics-v0.1.json"
+MAP_PATH = ROOT / "docs" / "THREEFOLD_IMPLEMENTATION_MAP.md"
 
 
 def load_contract():
@@ -86,3 +88,28 @@ def test_action_decisions_and_risk_classes_are_explicit():
         contract["decision_outcomes"]
     )
     assert "IRREVERSIBLE_OR_CRITICAL" in contract["action_risk_classes"]
+
+def test_implementation_map_statuses_match_the_contract():
+    contract = load_contract()
+    expected = {
+        obligation["id"]: obligation["initial_status"]
+        for dimension in contract["dimensions"]
+        for obligation in dimension["obligations"]
+    }
+
+    actual = {}
+    for line in MAP_PATH.read_text(encoding="utf-8").splitlines():
+        if not line.startswith("|"):
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) != 4:
+            continue
+        match = re.match(r"^([HSA]\\d+):", cells[0])
+        if match:
+            obligation_id = match.group(1)
+            status = cells[2].lower()
+            assert obligation_id not in actual, obligation_id
+            actual[obligation_id] = status
+
+    assert actual == expected
+
