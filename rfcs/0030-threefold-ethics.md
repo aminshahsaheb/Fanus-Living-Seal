@@ -216,6 +216,7 @@ This proposal has material risks and open questions:
 9. **Time-of-check/time-of-use:** an action may be approved during planning but become unsafe or unauthorized before execution; the permission check must bind to exact parameters and be repeated at the side-effect boundary.
 10. **Post-evaluation mutation:** a response can pass review and then be changed by formatting, summarization, translation, or another model; the final delivered content must be the evaluated content.
 11. **Approval replay and scope drift:** a broad or reusable confirmation can unintentionally authorize a different operation; approvals need exact scope, expiry, and replay protection.
+12. **Internal coherence is not external truth:** even a perfectly consistent threefold contract could stabilise a self-referential narrative without exposing the system to evidence it cannot curate or reframe. The existing project-level challenge in `critics/STRONGEST_ARGUMENT_AGAINST_FANUS.md` remains unresolved. It cannot be answered by this RFC, by an internal score, or by agreement among components sharing the same semantic boundary. A meaningful test requires a persistent, genuinely independent source of evidence that can repeatedly force corrections the system did not preselect.
 
 ## 9. Open Questions Requiring Governance
 
@@ -225,6 +226,7 @@ This proposal has material risks and open questions:
 - Which types of external action are in scope for the first implementation?
 - What retention and deletion policy applies to decision records?
 - How should affected third parties be represented when the requester is not the only stakeholder?
+- What persistent, independent evaluation environment can force corrections that the system did not select, predict, or reframe internally?
 
 ## 10. References Within Fānus
 
@@ -233,6 +235,7 @@ This proposal has material risks and open questions:
 - THE_COVENANT.md — relational framing; requires review for voluntariness and non-dependency.
 - docs/CONTINUITY_CLAIM.md — continuity as a revisable, evidence-based claim.
 - docs/ROADMAP.md — verified implementation limits and staged project roadmap.
+- critics/STRONGEST_ARGUMENT_AGAINST_FANUS.md — unresolved challenge that internal coherence may not establish contact with external truth.
 - fanus/cognitive/guardian_pipeline.py — current guardian signal aggregation.
 - fanus/audit/audit_engine.py — current response audit path.
 - tests/test_epistemic_principles.py — current evidence and memory constraints.
@@ -241,6 +244,7 @@ This proposal has material risks and open questions:
 
 - **0.1.0:** Initial draft. Defines three dimensions, obligation contract, enforcement separation, evaluation gates, and open governance questions.
 - **0.1.1:** Clarifies exact-scope action authorization, execution-boundary rechecks, approval replay protection, final-response re-evaluation, and release-blocking unauthorized side effects.
+- **Review amendment (2026-12-17):** Carries forward the repository's unresolved external-truth critique and makes independent, non-curated correction a governance question.
 - **Approval:** Pending.
 - **Runtime implementation:** Not authorized by this draft.
 
