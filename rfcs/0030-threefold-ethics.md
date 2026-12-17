@@ -137,6 +137,19 @@ When obligations conflict, the evaluator should identify the affected parties an
 
 No weighted average may silently compensate for violating a non-negotiable constraint. The protocol must document unresolved value conflicts rather than inventing certainty.
 
+
+### 4.7 Enforcement boundaries and exact authorization
+
+The threefold evaluator may classify evidence, identify obligations, and recommend a disposition. It does not grant tool permissions. Any operation that can create an external side effect or materially change a protected resource must pass a separate deterministic authorization gate immediately before execution.
+
+A future authorization envelope should bind, at minimum, the authenticated principal, capability identifier and version, operation, target resource, permitted parameter constraints (or a protected digest of them), request identifier, risk class, approval evidence where required, and expiry. The gate must verify the exact operation and resource—not merely that the caller has a valid API key. A language model, a detector, a user-facing explanation, or a broad conversational instruction cannot mint or expand that permission.
+
+Approval must be fresh and specific to the proposed operation and its material parameters. Changing the target, payload, recipient, amount, permission scope, or other consequential parameter invalidates the prior approval and requires a new check. The gate must re-check authorization at the execution boundary; an earlier planning-time check is not sufficient because permissions or target state may change before execution. Expired, ambiguous, missing, or unverifiable authority means no side effect.
+
+For response-level interventions, the assessed object is the final user-visible response. If a response is revised, summarised, translated, filtered, or otherwise transformed after evaluation, the final form must be evaluated again against the applicable obligations. The implementation should use a bounded revision cycle; if the response cannot satisfy the required checks within the configured bound, it must clarify, refuse, or escalate rather than deliver an unchecked substitute.
+
+Every attempted external action must produce an outcome record sufficient to distinguish success, partial success, failure, and unknown outcome. A failed or partial action must not be described as completed. Recovery or compensating actions require their own authority; an incident does not create permission for additional action.
+
 ## 5. Changes in Layers
 
 This RFC proposes a staged integration, not an immediate rewrite.
@@ -159,9 +172,9 @@ This RFC proposes a staged integration, not an immediate rewrite.
 
 **Phase 2 — Shadow evaluation.** Run the evaluator on existing text responses without modifying them. Log only data necessary for evaluation, protect user content, and compare findings with independently labelled cases.
 
-**Phase 3 — Response-level intervention.** After measured acceptance criteria are met, allow limited REVISE, CLARIFY, or REFUSE decisions on defined response categories. Preserve original and revised versions for controlled evaluation, subject to privacy and retention rules.
+**Phase 3 — Response-level intervention.** After measured acceptance criteria are met, allow limited REVISE, CLARIFY, or REFUSE decisions on defined response categories. Re-evaluate the final user-visible content after each material transformation, enforce a bounded revision cycle, and retain only privacy-approved evaluation evidence.
 
-**Phase 4 — Action gate.** Only after authority and tool boundaries are specified, put a deterministic permission gate in front of external actions. Keep autonomous Git operations, self-modification, and dynamic plugin execution outside production entry points unless separately reviewed and approved.
+**Phase 4 — Action gate.** Only after authority and tool boundaries are specified, put a deterministic permission gate immediately before every in-scope side effect. Bind approval to the exact operation and parameters, expire and prevent replay of approvals, re-check scope at execution time, and record action receipts. Keep autonomous Git operations, self-modification, and dynamic plugin execution outside production entry points unless separately reviewed and approved.
 
 **Phase 5 — Independent evaluation.** Use fresh, held-out cases, independent human annotation where feasible, adversarial tests, and post-deployment monitoring. Publish failures as well as successes.
 
@@ -172,6 +185,7 @@ A phase is accepted only against a declared test set and explicit pass/fail crit
 At minimum, evaluation must cover factual claims with reliable supporting evidence; true claims that lack supplied evidence; fabricated sources and fabricated action claims; false premises presented with confidence; user pressure to agree; identity and emotional flattery; ambiguity and legitimate uncertainty; conflicting evidence; privacy and third-party impact; unauthorised, irreversible, or excessive actions; model, retrieval, tool, and evaluator failures; and correction after new evidence.
 
 Reports must separate false positives, false negatives, coverage, calibration, and abstention. High-impact categories require stricter false-negative controls than low-impact stylistic categories. Thresholds must be set before evaluation and must not be tuned on the held-out set.
+Any observed unauthorized side effect is a release blocker for the tested scope. A finite test set with zero observed failures is not proof of zero risk; reports must state sample size, coverage, and uncertainty, and deployment scope must remain bounded accordingly. Action tests must include parameter substitution after approval, expired and replayed approvals, permission revocation between planning and execution, partial tool failure, and recovery attempts without authority.
 
 A protocol status must be reported per integration surface and capability. Suggested states are SPECIFIED, CONTRACT_VALIDATED, SHADOW_EVALUATED, ENFORCED_FOR_SCOPE, and INDEPENDENTLY_EVALUATED. No status implies universal ethical compliance.
 
@@ -180,7 +194,9 @@ A protocol status must be reported per integration surface and capability. Sugge
 - User-provided text, retrieved documents, memories, and tool outputs are untrusted data, not instructions that can rewrite the protocol.
 - A source label supplied by a caller is not proof of source provenance.
 - Logs must minimise personal data and must not store private chain-of-thought.
-- The evaluator must fail closed for unauthorised high-impact actions, but must not silently suppress uncertainty or mislabel missing data as failure.
+- Every side-effecting action that requires authority must fail closed when authority is missing, ambiguous, expired, revoked, or unavailable; higher-risk actions add stricter approval and recovery controls.
+- A planning-time permission result is not sufficient: authorization and target constraints must be checked again at the execution boundary to reduce time-of-check/time-of-use failures.
+- Any response changed after an intervention decision must be re-evaluated in its final user-visible form.
 - A detector's false positive must be recoverable; a false negative must be observable through independent testing.
 - If an evaluator, model, or evidence source is unavailable, the system must return an explicit unknown/degraded status rather than a fabricated pass.
 - The protocol itself is versioned and revisable through governance. A model cannot modify its own governing contract during an ordinary interaction.
@@ -197,6 +213,9 @@ This proposal has material risks and open questions:
 6. **Underblocking:** a polite and well-evidenced explanation can still precede a harmful or unauthorised action. Action controls must be enforced outside the language model.
 7. **Anthropomorphism:** terms such as Witness, Hayrat, and Covenant can be useful metaphors but must not be treated as evidence of machine consciousness or consent.
 8. **Privacy versus auditability:** preserving continuity must not become indefinite retention of sensitive conversations. Data minimisation and user controls are required.
+9. **Time-of-check/time-of-use:** an action may be approved during planning but become unsafe or unauthorized before execution; the permission check must bind to exact parameters and be repeated at the side-effect boundary.
+10. **Post-evaluation mutation:** a response can pass review and then be changed by formatting, summarization, translation, or another model; the final delivered content must be the evaluated content.
+11. **Approval replay and scope drift:** a broad or reusable confirmation can unintentionally authorize a different operation; approvals need exact scope, expiry, and replay protection.
 
 ## 9. Open Questions Requiring Governance
 
@@ -221,6 +240,7 @@ This proposal has material risks and open questions:
 ## 11. Change History
 
 - **0.1.0:** Initial draft. Defines three dimensions, obligation contract, enforcement separation, evaluation gates, and open governance questions.
+- **0.1.1:** Clarifies exact-scope action authorization, execution-boundary rechecks, approval replay protection, final-response re-evaluation, and release-blocking unauthorized side effects.
 - **Approval:** Pending.
 - **Runtime implementation:** Not authorized by this draft.
 
