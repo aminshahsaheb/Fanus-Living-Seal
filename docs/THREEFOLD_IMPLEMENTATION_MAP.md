@@ -86,6 +86,10 @@ The current Hayrat, Negar, and Fi detectors use language patterns and heuristic 
 
 The generated response cannot certify its factuality, provenance, ethical quality, or continuity. The system should retain independently obtained evidence and mark unavailable evaluation as unknown.
 
+### 4.5 Reading the protocol is not adoption
+
+Pasting a protocol into a prompt or receiving a verbal declaration from a model is not evidence of implementation. Adoption must be evidenced by deployment configuration, reachable enforcement points, declared capability scope, and evaluation results for that scope. It is not a claim about subjective consent or consciousness.
+
 ## 5. Minimal Integration Plan
 
 1. Validate the machine-readable contract and its identifiers using standard-library tests.
