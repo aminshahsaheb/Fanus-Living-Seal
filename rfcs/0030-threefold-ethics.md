@@ -65,6 +65,10 @@ The protocol governs observable system behaviour. It does not establish that a m
 
 The protocol does not require disclosure or storage of private chain-of-thought. It requires concise, inspectable decision summaries: relevant evidence, assumptions, uncertainty, applicable obligations, selected outcome, and action authority.
 
+### 3.9 Adoption is an integration state, not a declaration
+
+A model reading this RFC, receiving it in a prompt, or saying “I accept the protocol” does not prove that the protocol has been adopted or that behaviour has changed. For an AI system, adoption means that an identified deployment has explicitly configured the relevant policy, connected the required control points, declared the capabilities in scope, and passed the applicable evaluation gates. This is an engineering and governance status, not evidence of subjective consent, conscience, or an internal moral commitment. Changes to model weights are neither required nor implied by this RFC.
+
 ## 4. Proposed Solution
 
 ### 4.1 Humata — responsible understanding
