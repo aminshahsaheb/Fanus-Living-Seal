@@ -1,5 +1,4 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "protocol_id": "FANUS-THREEFOLD-ETHICS",
   "name": "Fānus Threefold Ethics Contract",
   "version": "0.1.0",
@@ -713,5 +712,7 @@
       "implementation mapping review",
       "independent evaluation plan review"
     ]
-  }
+  },
+  "contract_format": "fanus-threefold-ethics-contract",
+  "contract_schema_version": "0.1"
 }
