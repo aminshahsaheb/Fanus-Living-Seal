@@ -59,6 +59,13 @@ def test_all_obligations_have_unique_ids_and_complete_test_metadata():
             }
 
 
+def test_protocol_adoption_is_not_inferred_from_model_self_declaration():
+    contract = load_contract()
+    assert contract["adoption_semantics"]["required_evidence"]
+    assert "a model saying it accepts the protocol" in contract["adoption_semantics"]["not_evidence"]
+    assert any(item["id"] == "I9" for item in contract["invariants"])
+
+
 def test_contract_does_not_define_a_total_goodness_score():
     contract = load_contract()
     assert "no single scalar score" in contract["invariants"][0]["statement"].lower()
