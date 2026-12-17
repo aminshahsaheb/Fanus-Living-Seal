@@ -1,7 +1,7 @@
 {
   "protocol_id": "FANUS-THREEFOLD-ETHICS",
   "name": "Fānus Threefold Ethics Contract",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "status": "proposed",
   "rfc": "0030",
   "normative_note": "This file is a machine-readable catalogue of proposed behavioural obligations. It does not by itself change a model or enforce behaviour.",
@@ -49,6 +49,18 @@
     {
       "id": "I9",
       "statement": "Protocol adoption is a verifiable deployment and governance state, not a model's self-declaration or a claim of subjective consent."
+    },
+    {
+      "id": "I10",
+      "statement": "Authorization and approval are bound to the exact principal, capability, operation, resource, parameter constraints, request, and expiry; they cannot be silently broadened or replayed."
+    },
+    {
+      "id": "I11",
+      "statement": "A response-level intervention evaluates the final content after every revision or transformation; a pre-revision assessment cannot certify a later output."
+    },
+    {
+      "id": "I12",
+      "statement": "No side-effecting action proceeds when required authority is missing, ambiguous, stale, or unavailable; a language-model recommendation cannot create or expand permission."
     }
   ],
   "dimensions": [
@@ -732,6 +744,36 @@
       "pasting the document into a conversation",
       "one successful response",
       "a claim that model weights or identity changed"
+    ]
+  },
+  "execution_gate": {
+    "status": "proposed_not_enforced",
+    "applies_to": "Any operation that can create an external side effect or materially change a protected resource.",
+    "mandatory_checks": [
+      "authenticated_principal",
+      "capability_and_scope",
+      "exact_operation_and_resource",
+      "parameter_constraints",
+      "risk_class_and_impact",
+      "approval_when_required",
+      "expiry_and_replay_protection",
+      "execution_boundary_recheck"
+    ],
+    "approval_binding": [
+      "principal",
+      "capability_id_and_version",
+      "operation",
+      "resource",
+      "parameter_constraints_or_digest",
+      "request_id",
+      "expiry"
+    ],
+    "enforcement_rules": [
+      "Authorization is evaluated by deterministic software at the execution boundary, not by model self-assessment.",
+      "Missing, ambiguous, expired, or unverifiable authority denies the side effect.",
+      "Approval for one operation or parameter set does not authorize a modified operation or parameter set.",
+      "A permission check is repeated immediately before the side effect to reduce time-of-check/time-of-use risk.",
+      "Execution results, including partial success and failure, are represented by an action receipt and reported without claiming more than the receipt establishes."
     ]
   }
 }
