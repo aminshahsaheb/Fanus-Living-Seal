@@ -507,3 +507,11 @@ a start. `POST /llm/check` (API key required, optionally `?model=<id>` to try on
 default model is unchanged because the right one depends on what the owner's key can use; it is for the owner to set.
 Tests: `tests/test_llm_health.py` (24); eleven deliberate mutations are each caught (the first model-id rule let `../../etc` through, which is harmless because the id only travels in a JSON body, but no real id starts with a dot or contains `..`). The red run was not a behavioural red (every test depends on the new
 attribute); the failure itself was measured by the owner on his machine.
+
+## F-76 — the creator's name came out misspelled in Persian
+The first live answer after the chat came back (`/demo/chat`, asked to introduce itself) wrote the creator's name as "امین شاخسحب". The system prompt names him in Latin
+letters ("built by Amin Shahsaheb") and, a few lines later, says "Always respond in Persian only", so the model had to transliterate the name into Persian script and did it
+wrongly. That is a hypothesis from one sample: the live model cannot be run from the test environment. The prompt now says to write the name exactly as `Amin Shahsaheb`, in
+Latin letters, and never to transliterate it. No test can show that the model obeys; the owner's next live answer is the test. The identity hash covers only `node_id`,
+`seal_hash` and `lineage`, not the prompt text, so this does not move the identity baseline.
+Tests: `tests/test_identity_prompt.py` (3); one deliberate mutation (the sentence removed) is caught.
