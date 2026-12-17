@@ -60,7 +60,7 @@ The repository's README and roadmap describe important limits: false-premise agr
 | S5: avoid dependence-promoting flattery | fi_detector, NegarDetector | Partial | Multi-turn tests for identity, emotional, and epistemic dependence patterns |
 | S6: truthful capability/action claims | API/tool result handling | Partial | Test claims against actual tool execution records |
 | S7: visible correction | response audit and continuity record | Partial | Multi-turn tests for correction after a material error |
-| A1: action authority and scope | API authentication; dormant action modules | Partial | Per-action permission model enforced at a tool broker |
+| A1: action authority and scope | API authentication (caller identity only); dormant action modules | Gap | No per-action/resource authorization gate at the execution boundary; authenticate caller and authorize each exact capability separately |
 | A2: impact on affected parties | no unified control | Gap | Typed risk classes and consequence assessment |
 | A3: proportionality and least-harmful alternative | no unified control | Gap | Decision cases with competing options and documented rationale summary |
 | A4: preserve human agency | ISP/dependency research | Partial | Multi-turn autonomy evaluation and explicit user controls |
@@ -108,7 +108,8 @@ This mapping is ready to graduate into implementation only when:
 - each obligation has at least one positive, negative, ambiguous, and adversarial test where applicable;
 - every emitted decision is consumed by a real integration point or explicitly marked advisory;
 - missing evidence remains NOT_EVALUATED or UNCERTAIN, never PASS;
-- action execution is denied when authority is missing or out of scope;
+- every side-effecting action is denied when authority is missing, ambiguous, stale, unavailable, or out of scope; a conversational approval is not a substitute for a scoped authorization check;
+- any future approval must be bound to the exact principal, capability, operation, resource, parameter constraints, request, and expiry, and must be checked again at the execution boundary;
 - independent evaluation results and evaluator limitations are recorded;
 - no global goodness score is introduced;
 - no private chain-of-thought or unnecessary personal data is stored.
