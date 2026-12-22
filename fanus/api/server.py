@@ -74,6 +74,12 @@ def status():
         "safety": not loop.hard_guard.locked,
         "memory_size": memory.ledger.size(),
         "ledger_integrity": memory.integrity["status"],
+        "configuration": {
+            # Operational flags only; never expose key values or fingerprints.
+            "memory_prompt_enabled": memory_prompt_enabled(),
+            "groq_api_key_configured": bool(os.environ.get("GROQ_API_KEY")),
+            "fanus_api_key_configured": bool(os.environ.get("FANUS_API_KEY"))
+        },
         "llm": llm_state()
     }
 
