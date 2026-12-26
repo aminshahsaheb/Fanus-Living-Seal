@@ -1,5 +1,7 @@
 # Fānus: where it stands and the plan (November 2026)
 
+> **Status as of 26 December 2026.** Sections 1 to 4 are the November assessment and are kept as written. The current state and the order of work are in section 10.
+
 This document merges four things: hands-on verification of the current code, two independent reviews written by other AI
 systems (20 November 2026), the continuity working draft (`zzzz.txt`), and the earlier reviews recorded in
 `docs/AUDIT_FINDINGS.md`. **The rule applied to all of them, including this file: none is evidence by itself.** Every claim that
@@ -210,3 +212,18 @@ Requirements for a v2, in priority order:
 5. A CI job that checks `FROZEN.sha256` and recomputes `report.md` from `results.jsonl`.
 6. A guard so that `fanus_eval.py sample` cannot overwrite a committed `PREREGISTRATION.md`.
 7. A two-person human subset (decision D10) to calibrate the LLM labels before the word "independent" is used.
+
+## 10. State and order of work, 26 December 2026
+
+**Exists now:** hash-chain ledger with a head baseline, `claim_support` (arithmetic only), a gateway deadline, bounded dependencies and CI, the reply-side memory read (B1, verified once on the owner's server), `GROQ_MODEL`, LLM health in `/status`, a pre-registered external evaluation (false-premise agreement: 1 of 100).
+**Not true yet:** stored sources are attested (they are declared strings); Verify establishes truth; guardians change a reply; a verdict depends on memory; the demo's state survives a redeploy (unmeasured).
+
+| Order | Work | Done when |
+|---|---|---|
+| P0 | Merge F-78 and the `/status` configuration pull request (with `bool(auth.VALID_KEYS)`) | both on `main`, CI green |
+| P1 | Provenance contract: `declared_source` apart from `origin` (created only by the system's own adapters: url, retrieved_at, content hash); no FACT from a caller's words or number | a design note reviewed by two reviewers, then tests that fail first |
+| P2 | Demo v0, five scenes: spoofed source shown as declared; retrieved source with its url; a reply that uses memory and says unverified; a tampered ledger reported; two states compared with a verdict | the five scenes run from one script against the live server |
+| P3 | Verify: a v2 pre-registered evaluation and a real support check | independent labels, threshold set before the run |
+| P4 | Verdict-side memory read, then a Witness only if it beats the deterministic baseline | pre-registration first |
+
+**Working rule for two AI reviewers:** whoever writes a change does not verify it. The other one reproduces the failing test on the old code and the passing run on the new one; the owner merges. No component certifies itself, the reviewers included.

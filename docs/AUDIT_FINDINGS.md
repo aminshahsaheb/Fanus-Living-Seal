@@ -515,3 +515,13 @@ wrongly. That is a hypothesis from one sample: the live model cannot be run from
 Latin letters, and never to transliterate it. No test can show that the model obeys; the owner's next live answer is the test. The identity hash covers only `node_id`,
 `seal_hash` and `lineage`, not the prompt text, so this does not move the identity baseline.
 Tests: `tests/test_identity_prompt.py` (3); one deliberate mutation (the sentence removed) is caught.
+
+## F-78 — the reply-side memory presented declared sources as verified, and the source string could inject prompt lines (fixed)
+Found while checking an independent review's claim about provenance. `/memory/store` and `/knowledge/validate` take `source` and `confidence` from the caller, and
+`0.6 * confidence + 0.4 * source rank` turns `source="Nature", confidence=1.0` into a `FACT`. B1 showed that to the model as `[FACT, source Nature, confidence 1.00]`
+without the unverified label (a design error of B1: nothing made the source independent), and inserted the source string unsanitised, so a value with a newline
+created its own `SYSTEM:` line in the system prompt. Both needed the API key, and both were live with the B1 flag on. Now every recalled note is labelled
+unverified, no type or score is shown, and only something shaped like a short name is shown as the source (the first fix only stripped characters and left the
+words of an injected instruction inside the label; its own test caught that). This is honest labelling, not provenance: a caller can still create a `FACT` in
+memory, and attested origin does not exist yet.
+Tests: `tests/test_recall_provenance.py` (12; five were red on the previous code). Three deliberate mutations are each caught.

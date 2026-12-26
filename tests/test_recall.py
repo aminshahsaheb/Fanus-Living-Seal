@@ -47,8 +47,8 @@ def test_labels_say_what_is_verified_and_what_is_not():
     lines = build_context_block(notes, []).splitlines()
     user, fact, other = (next(l for l in lines if f'"{x}"' in l) for x in "abc")
     assert "the user said earlier; unverified" in user
-    assert "FACT, source pubmed, confidence 0.91" in fact and "unverified" not in fact
-    assert "unverified" in other
+    assert "declared source pubmed; unverified" in fact and "FACT" not in fact and "0.91" not in fact      # F-78
+    assert "declared source blog; unverified" in other
 
 
 def test_the_block_is_empty_when_there_is_nothing_to_add_and_starts_with_the_warning_otherwise():

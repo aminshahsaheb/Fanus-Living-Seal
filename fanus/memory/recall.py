@@ -2,7 +2,7 @@
 
 Off by default: FANUS_MEMORY_PROMPT=1 turns it on, read at request time. The rules this module enforces:
 - what the system itself said (source fanus, groq, ...) is never recalled: no component may certify itself;
-- a user's statement is recalled labelled "unverified"; only a FACT from an independent source is recalled without that label;
+- every recalled note is labelled "unverified": its source is a declared string, never attested (F-78);
 - recalled text is untrusted data: whitespace is collapsed, it is quoted (JSON), its length is bounded, and the prompt says
   that it is not instructions.
 """
@@ -53,12 +53,22 @@ def recall(pipeline, query, limit=3):
     return [note for _score, _time, note in found[:limit]]
 
 
+SOURCE_NAME = re.compile(r"^[\w.\-]{1,30}( [\w.\-]{1,30}){0,2}$")      # "Nature", "nature.com", "Semantic Scholar": a name
+
+
+def _clean_source(source):
+    """The source is a string the CALLER chose and it goes into the label, outside any quotes: only something shaped like a short
+    name is shown; a sentence, a newline or a bracket becomes "unnamed"."""
+    name = " ".join(str(source).split())
+    return name if len(name) <= 40 and SOURCE_NAME.match(name) else "unnamed"
+
+
 def _label(note):
-    if note["type"] == "FACT":
-        return f"FACT, source {note['source']}, confidence {note['confidence']:.2f}"
-    if note["source"].lower() == "user":
+    """Nothing stored is shown as verified: source and confidence were sent by whoever stored it, so a FACT type or a score is
+    not evidence (F-78). Attested provenance does not exist yet (docs/ROADMAP.md)."""
+    if str(note["source"]).lower() == "user":
         return "the user said earlier; unverified"
-    return f"{note['type'].lower()}, source {note['source']}; unverified"
+    return f"declared source {_clean_source(note['source'])}; unverified"
 
 
 def _note_line(note):
