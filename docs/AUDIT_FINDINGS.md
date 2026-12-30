@@ -525,3 +525,9 @@ unverified, no type or score is shown, and only something shaped like a short na
 words of an injected instruction inside the label; its own test caught that). This is honest labelling, not provenance: a caller can still create a `FACT` in
 memory, and attested origin does not exist yet.
 Tests: `tests/test_recall_provenance.py` (12; five were red on the previous code). Three deliberate mutations are each caught.
+
+## F-79 — /status could deny a key the auth layer accepts (fixed)
+`fanus_api_key_configured` read `FANUS_API_KEY` at request time, while `verify_api_key` accepts the set built at start from `FANUS_API_KEY` and `FANUS_API_KEY_2`.
+With only the second variable set, requests were accepted and `/status` said no key was configured. It now reports `bool(auth.VALID_KEYS)`, the set the auth
+layer really uses. The first proposed red test depended on the environment: with `FANUS_API_KEY` in a developer's `.env` it passed on the broken code. The tests
+now set or clear both sources themselves and are red on the broken code with and without `.env`. The existing status tests were updated to match.

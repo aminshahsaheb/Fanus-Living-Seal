@@ -15,6 +15,7 @@ from fanus.cognitive.negar_detector import NegarDetector
 
 from fanus.api.knowledge import router as knowledge_router
 from fanus.api.auth import verify_api_key
+from fanus.api import auth as _auth
 from fastapi import Depends, BackgroundTasks
 from fanus.api.reasoning import router as reasoning_router
 from fanus.api.research import router as research_router
@@ -78,7 +79,7 @@ def status():
             # Operational flags only; never expose key values or fingerprints.
             "memory_prompt_enabled": memory_prompt_enabled(),
             "groq_api_key_configured": bool(os.environ.get("GROQ_API_KEY")),
-            "fanus_api_key_configured": bool(os.environ.get("FANUS_API_KEY"))
+            "fanus_api_key_configured": bool(_auth.VALID_KEYS)      # what verify_api_key accepts (F-79)
         },
         "llm": llm_state()
     }
