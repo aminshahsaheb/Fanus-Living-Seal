@@ -531,3 +531,10 @@ Tests: `tests/test_recall_provenance.py` (12; five were red on the previous code
 With only the second variable set, requests were accepted and `/status` said no key was configured. It now reports `bool(auth.VALID_KEYS)`, the set the auth
 layer really uses. The first proposed red test depended on the environment: with `FANUS_API_KEY` in a developer's `.env` it passed on the broken code. The tests
 now set or clear both sources themselves and are red on the broken code with and without `.env`. The existing status tests were updated to match.
+
+## F-80 — memory edited on disk reached the prompt, with the integrity check reporting OK (fixed, with a remaining limit)
+The hash chain covers the ledger; B1 built the prompt from `beliefs`, which are saved beside it without a hash. Editing only a belief in the state file left
+`ledger_integrity` at OK and put the forged text into the prompt, and a BROKEN ledger did not stop recall either. Recall now returns nothing when the ledger is not
+trusted, and uses only a belief whose text and source the ledger also holds. **Not fixed:** someone who can write both files can remove every hash and delete the head
+file; the forged text is then accepted and `ledger_integrity` shows OK. Detecting that needs an anchor outside the server (docs/ROADMAP.md).
+Tests: `tests/test_recall_integrity.py` (6; five red on the previous code); two deliberate mutations are caught. The helper in `tests/test_recall.py` now writes the ledger as the real pipeline does.

@@ -35,7 +35,13 @@ def recall(pipeline, query, limit=3):
     if not wanted:
         return []
     found, seen = [], set()
+    if not pipeline.integrity["trusted"]:      # F-80: a broken or diverged ledger puts nothing stored into the prompt
+        return []
+    # beliefs are not hashed: only one whose text and source the hash-chained ledger also holds is used
+    recorded = {(entry.get("content"), entry.get("source")) for entry in pipeline.ledger.ledger}
     for belief in list(pipeline.beliefs.beliefs):
+        if (belief.get("content"), belief.get("source")) not in recorded:
+            continue
         source = str(belief.get("source", ""))
         if source.lower() in OWN_OUTPUT_SOURCES:
             continue
