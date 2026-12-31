@@ -552,3 +552,9 @@ and logs a warning. The next start sees the new baseline and reads `OK`: the war
 ## F-83 — a boolean in a state removed the comparator's provenance warning (fixed)
 `compare_states` dropped "declared, not attested" if any single record in either state carried `attested=True`, a field no code produces, no hash covers and
 anyone editing the state can set. The warning is now always given until attestation exists.
+
+## F-84 — the demo's text claimed more than its code did (fixed)
+An independent read of `scripts/demo_v0.py` found seven places: "the model is told" where no model was called; "retrieved" printed even with no result, a timeout
+guessed as the cause, and a URL described as the place text was fetched from; "a reply that uses memory" when only the request is certain; the forged text
+printed as used without checking it; "integrity" for an internal chain check; and "all checks as expected" with scenes skipped. Each sentence now says what was
+run, the known limit is asserted, and the parts not run are listed. Tests: `tests/test_demo.py`.

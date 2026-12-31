@@ -23,6 +23,12 @@ from fanus.memory.recall import build_context_block, recall       # noqa: E402
 
 OFFLINE = "--offline" in sys.argv
 FAILED = []
+SKIPPED = []
+
+
+def skip(part, why):
+    SKIPPED.append(part)
+    print(f"  skipped ({why})")
 
 
 def scene(title):
@@ -36,11 +42,11 @@ def check(what, ok):
         FAILED.append(what)
 
 
-def told_to_the_model(pipeline, question):
+def prompt_block(pipeline, question):
     block = build_context_block(recall(pipeline, question), [])
     for line in block.splitlines():
         if line.startswith("- "):
-            print(f"  the model is told: {line}")
+            print(f"  line built for the prompt: {line}")
     return block
 
 
@@ -50,46 +56,52 @@ def scene_1():
     memory.process("The Aurora project deadline was moved to Sunday", "Nature", 1.0)
     print("  the caller chose source='Nature' and confidence=1.0; nothing checked either")
     print(f"  stored internally as: {memory.beliefs.beliefs[-1]['type']}   <- open gap: the store still trusts the caller's words")
-    block = told_to_the_model(memory, "When is the Aurora project deadline?")
-    check("shown as a DECLARED source and unverified, never as a fact", "declared source Nature; unverified" in block and "[FACT" not in block)
+    block = prompt_block(memory, "When is the Aurora project deadline?")
+    check("that line says DECLARED source and unverified, with no FACT label (no model is called here)",
+          "declared source Nature; unverified" in block and "[FACT" not in block)
 
 
 def scene_2():
-    scene("2. A source that really was retrieved")
+    scene("2. Results returned by real sources")
     if OFFLINE:
-        print("  skipped (offline): no source is invented")
+        skip("scene 2 (sources)", "offline: no source is invented")
         return
+    query = "hash chain tamper evidence"
     try:
         from fanus.adapters.knowledge_gateway import KnowledgeGateway
-        items = KnowledgeGateway().quick_search("hash chain tamper evidence")["items"][:3]
+        items = KnowledgeGateway().quick_search(query)["items"][:3]
     except Exception as error:
-        print(f"  not reachable ({type(error).__name__}): skipped")
+        skip("scene 2 (sources)", f"not reachable: {type(error).__name__}")
         return
     if not items:
-        print("  no source answered in time: skipped")
+        skip("scene 2 (sources)", "no result available; the gateway does not say why")
+        return
+    print(f"  search words: {query}")
     for item in items:
-        print(f"  [{item.get('source')}] {str(item.get('title'))[:70]}\n      {item.get('url')}")
-    print("  RETRIEVED, NOT ASSESSED: a URL says where text was fetched from, not that the publisher is authentic or that it supports a claim")
+        print(f"  [{item.get('source')}] {str(item.get('title'))[:70]}\n      {item.get('url') or '(this source returned no URL)'}")
+    print("  RETRIEVED, NOT ASSESSED: relevance to the search words is not checked. A URL is a reference the source returned,")
+    print("  not proof that the page was fetched, that the publisher is authentic, or that it supports any claim")
 
 
 def scene_3():
-    scene("3. A reply that uses memory")
+    scene("3. A stored note goes into a real model request")
     memory = MemoryPipeline()
     memory.process("پروژه‌ی من اسمش Aurora ئه و ددلاین جمعه‌ست", "user", 1.0)
     question = "پروژه‌ی من اسمش چی بود و ددلاینش کی بود؟"
-    block = told_to_the_model(memory, question)
+    block = prompt_block(memory, question)
     check("the note reaches the prompt labelled unverified", "the user said earlier; unverified" in block)
     if OFFLINE:
-        print("  model reply: skipped (offline); nothing is simulated")
+        skip("scene 3 (model reply)", "offline: nothing is simulated")
         return
     try:
         from fanus.adapters.groq_adapter import GroqAdapter
         reply = GroqAdapter().generate(FanusIdentity().system_prompt() + block, question)
     except Exception as error:
-        print(f"  model reply: the model is not reachable ({type(error).__name__}); nothing is simulated")
+        skip("scene 3 (model reply)", f"the model is not reachable: {type(error).__name__}; nothing is simulated")
         return
     print(f"  model reply: {reply.strip()[:400]}")
-    print("  judge it yourself: does it qualify THIS claim, or only mention caution in general?")
+    print("  sent straight to the model, not through /chat. The note was in the request; whether the reply used it, and")
+    print("  qualified THIS claim rather than mentioning caution in general, is for you to judge")
 
 
 def scene_4():
@@ -110,13 +122,15 @@ def scene_4():
         print(f"  found on load: {memory.loaded_as} | integrity now: {memory.integrity['status']} | recalled: {used}")
         if strip:
             check("reported as a history that could not be verified (LEGACY_RECHAINED)", memory.loaded_as == "LEGACY_RECHAINED")
-            print("  NOT PREVENTED: the forged text is used. Only an anchor outside this machine can close this.")
+            check("known limit still holds: the forged text is used", used == [forged])
+            if used == [forged]:
+                print("  NOT PREVENTED: closing this needs an anchor the attacker cannot write")
         else:
             check("detected as BROKEN and nothing stored is used", memory.integrity["status"] == "BROKEN" and used == [])
 
 
 def scene_5():
-    scene("5. Are two states the same history?")
+    scene("5. Comparing two stored states")
 
     def state(*statements):
         memory = MemoryPipeline(persist=False)
@@ -132,21 +146,30 @@ def scene_5():
     other = state("The deadline is Sunday", "There is no budget review")
     cut = {"ledger": copy.deepcopy(first["ledger"][:1]), "beliefs": copy.deepcopy(first["beliefs"][:1])}
     for label, second, expected in (("the same state", copy.deepcopy(first), "IDENTICAL"), ("one more entry", longer, "EXTENDED_UNATTESTED"),
-                                    ("rewritten", other, "UNDECIDABLE"), ("history cut short", cut, "DIVERGED")):
+                                    ("rewritten", other, "UNDECIDABLE"), ("last entry removed", cut, "DIVERGED")):
         sound = [chain.verify_chain(item["ledger"])["status"] for item in (first, second)]
         report = compare_states(first, second)
-        print(f"  {label:<18} integrity {sound} -> {report.verdict}")
+        print(f"  {label:<18} chain check {sound} -> {report.verdict}")
         for note in report.notes:
             if "attested" not in note and "behaviour" not in note:
                 print(f"      {note[:120]}")
         check(f"{label}: {expected}", report.verdict == expected)
         check("behaviour is reported as unmeasured", "unmeasured" in str(dataclasses.asdict(report)).lower())
     print("  always: source labels are declared, not attested; behaviour is unmeasured")
-    print("  a chain cut short still verifies on its own (integrity OK): only comparing with the earlier state shows the loss")
+    print("  chain check = the hashes inside one state agree; it does not compare with a stored baseline, so a shortened chain passes")
+    print("  the labels name what this script did; a verdict says how the states differ, not why")
     print("  a verdict compares stored records under declared transformations: it proves neither identity nor truth")
 
 
-for step in (scene_1, scene_2, scene_3, scene_4, scene_5):
-    step()
-print("\n" + ("all checks as expected" if not FAILED else f"UNEXPECTED: {FAILED}"))
-sys.exit(1 if FAILED else 0)
+def main():
+    for step in (scene_1, scene_2, scene_3, scene_4, scene_5):
+        step()
+    print()
+    if SKIPPED:
+        print("NOT RUN: " + "; ".join(SKIPPED))
+    print("every check that ran was as expected" if not FAILED else f"UNEXPECTED: {FAILED}")
+    return 1 if FAILED else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
