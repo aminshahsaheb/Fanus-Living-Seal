@@ -55,7 +55,9 @@ def scene_1():
     memory = MemoryPipeline()
     memory.process("The Aurora project deadline was moved to Sunday", "Nature", 1.0)
     print("  the caller chose source='Nature' and confidence=1.0; nothing checked either")
-    print(f"  stored internally as: {memory.beliefs.beliefs[-1]['type']}   <- open gap: the store still trusts the caller's words")
+    stored = memory.beliefs.beliefs[-1]["type"]
+    print(f"  stored as: {stored}   (the caller's numbers make no FACT; the source name itself is still unchecked)")
+    check("the caller's source and confidence do not make it a FACT", stored == "HYPOTHESIS")
     block = prompt_block(memory, "When is the Aurora project deadline?")
     check("that line says DECLARED source and unverified, with no FACT label (no model is called here)",
           "declared source Nature; unverified" in block and "[FACT" not in block)

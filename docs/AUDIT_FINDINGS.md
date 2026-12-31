@@ -558,3 +558,9 @@ An independent read of `scripts/demo_v0.py` found seven places: "the model is to
 guessed as the cause, and a URL described as the place text was fetched from; "a reply that uses memory" when only the request is certain; the forged text
 printed as used without checking it; "integrity" for an internal chain check; and "all checks as expected" with scenes skipped. Each sentence now says what was
 run, the known limit is asserted, and the parts not run are listed. Tests: `tests/test_demo.py`.
+
+## F-85 — a caller's words raised the epistemic label (fixed)
+The store made a `FACT` whenever `0.6 * confidence + 0.4 * source rank` passed 0.8, and both inputs come from the caller: `source="pubmed"` was enough. In Verify,
+repeating a false claim as its own `context` labelled it `THEORY` (also on the public `/demo/verify`). Now nothing sent to the store is more than a `HYPOTHESIS`,
+an older stored `FACT` or `THEORY` is read as `HYPOTHESIS`, and Verify labels above `HYPOTHESIS` only what it computed (arithmetic). Attested provenance still does
+not exist: the source name is recorded as declared. The test that described the old gap asked to be changed when this happened, and was.

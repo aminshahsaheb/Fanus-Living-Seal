@@ -53,8 +53,7 @@ class AuditEngine:
             claim_support = "contradicted" if wrong else "supported"
         belief_type = self.beliefs.add(
             response,
-            "FACT" if evidence["confidence"] > 0.8 else
-            "THEORY" if evidence["confidence"] > 0.5 else "HYPOTHESIS",
+            "FACT" if claim_support == "supported" else "HYPOTHESIS",      # F-85: above a hypothesis only for what was computed
             evidence.get("confidence", 0.0), "audit"
         )
         no_evidence = not sources

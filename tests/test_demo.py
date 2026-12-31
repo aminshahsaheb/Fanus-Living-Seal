@@ -13,7 +13,7 @@ def test_the_demo_runs_offline_and_shows_its_limits():
     before = os.path.exists(os.path.join(ROOT, "fanus_state.json"))
     run = subprocess.run([sys.executable, "scripts/demo_v0.py", "--offline"], cwd=ROOT, capture_output=True, text=True, timeout=120)
     assert run.returncode == 0, run.stdout + run.stderr
-    for expected in ("declared source Nature; unverified", "open gap", "NOT RUN: scene 2 (sources); scene 3 (model reply)", "BROKEN", "LEGACY_RECHAINED",
+    for expected in ("declared source Nature; unverified", "still unchecked", "NOT RUN: scene 2 (sources); scene 3 (model reply)", "BROKEN", "LEGACY_RECHAINED",
                      "[ok] known limit still holds: the forged text is used", "every check that ran was as expected", "NOT PREVENTED", "IDENTICAL", "EXTENDED_UNATTESTED", "UNDECIDABLE", "DIVERGED", "proves neither identity nor truth"):
         assert expected in run.stdout, expected
     assert os.path.exists(os.path.join(ROOT, "fanus_state.json")) == before
