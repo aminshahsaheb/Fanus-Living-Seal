@@ -31,8 +31,8 @@ def _rewrite_in_place(p1, p2, removed, added) -> bool:
 def compare_states(state1: dict, state2: dict) -> ContinuityReport:
     notes = []
     p1, p2 = canon.profile(state1), canon.profile(state2)
-    if not (p1["attested"] or p2["attested"]):
-        notes.append("source labels are declared, not attested: no entry carries attested=true")
+    # always said: nothing attests a source yet, and a boolean someone wrote into a state is not attestation (F-83)
+    notes.append("source labels are declared, not attested")
     notes.append("behaviour is unmeasured: stored verdicts do not influence replies (F-55)")
     behaviour = Channel("behaviour", UNMEASURED)
 

@@ -9,11 +9,13 @@ Fānus is built by a single author working with several AI assistants. The vocab
 
 ---
 
+**Demo:** `python3 scripts/demo_v0.py` shows five scenes, including what Fanus does not prevent (`--offline` needs no network or key).
+
 ## Current State
 
 | Area | State |
 |------|-------|
-| Cognitive runtime (`fanus/`) runs end to end; 324 tests pass offline | ✓ |
+| Cognitive runtime (`fanus/`) runs end to end; 327 tests pass offline | ✓ |
 | Verify API deployed: `POST /demo/verify` (public, rate-limited), `POST /verify` and `/verify/deep` (API key) | ✓ |
 | Audit engine with separate truth, epistemic-quality and sycophancy scores | ✓ |
 | API-key authentication on every endpoint except `/`, `/status` and `/demo/*`: each router carries the dependency, so a new endpoint is protected by default (tested from the OpenAPI schema); fail-secure when no key is configured | ✓ |

@@ -56,5 +56,4 @@ def profile(state: dict) -> dict:
         "contents": set(order) | set(types),
         "sources": {c: frozenset(s) for c, s in sources.items()},
         "conclusions": {c: (tuple(sorted(types[c])), tuple(sorted(confidences[c]))) for c in types},
-        "attested": any(e.get("attested") is True for e in list(ledger) + list(beliefs)),
     }
