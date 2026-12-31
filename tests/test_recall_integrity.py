@@ -92,3 +92,20 @@ def test_a_history_accepted_without_its_baseline_stays_visible(monkeypatch, tmp_
 def test_status_shows_how_the_history_was_loaded(monkeypatch):
     monkeypatch.setattr(server.memory, "loaded_as", "LEGACY_RECHAINED")
     assert TestClient(server.app).get("/status").json()["ledger_loaded_as"] == "LEGACY_RECHAINED"
+
+
+def test_a_stripped_history_is_reported_as_rechained(monkeypatch, tmp_path, caplog):
+    """The exact attack D: forged text, every hash removed, no head file. Not prevented (see the expected failure above); it must be seen."""
+    monkeypatch.chdir(tmp_path)
+    MemoryPipeline().process(TRUE, "user", 1.0)
+    with open("fanus_state.json", encoding="utf-8") as handle:
+        state = json.load(handle)
+    entry = state["ledger"][0]
+    entry["content"] = state["beliefs"][0]["content"] = FORGED
+    del entry["hash"], entry["prev_hash"]
+    with open("fanus_state.json", "w", encoding="utf-8") as handle:
+        json.dump(state, handle)
+    os.remove("fanus_state.json.head")
+    with caplog.at_level("WARNING", logger="fanus.integrity"):
+        pipeline = MemoryPipeline()
+    assert pipeline.loaded_as == "LEGACY_RECHAINED" and "LEGACY_RECHAINED" in caplog.text
