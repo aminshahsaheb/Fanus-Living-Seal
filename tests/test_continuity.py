@@ -92,10 +92,11 @@ def test_every_report_says_labels_are_declared_and_behaviour_is_unmeasured(base)
     assert any("declared, not attested" in n for n in report.notes)
 
 
-def test_an_attested_entry_removes_the_label_note(base):
+def test_a_flag_written_into_a_state_is_not_attestation(base):
+    """F-83: one record with attested=True used to remove the warning for the whole comparison."""
     s1 = copy.deepcopy(base)
     s1["ledger"][0]["attested"] = True
-    assert not any("declared, not attested" in n for n in compare_states(s1, s1).notes)
+    assert any("declared, not attested" in n for n in compare_states(s1, s1).notes)
 
 
 def test_there_are_exactly_five_verdicts_and_no_passed():

@@ -548,3 +548,7 @@ migration (nothing in it is presented as verified). The known limit (someone who
 The load that found no head file (`BASELINE_ESTABLISHED`) or no hashes (`LEGACY_RECHAINED`) wrote a new baseline at once, and a successful write set the status to
 `OK`; nothing was logged. So stripping the hashes and deleting the head file left no trace. The process now keeps what it found (`ledger_loaded_as` in `/status`)
 and logs a warning. The next start sees the new baseline and reads `OK`: the warning in the host's log is the only lasting trace until there is an external anchor.
+
+## F-83 — a boolean in a state removed the comparator's provenance warning (fixed)
+`compare_states` dropped "declared, not attested" if any single record in either state carried `attested=True`, a field no code produces, no hash covers and
+anyone editing the state can set. The warning is now always given until attestation exists.
