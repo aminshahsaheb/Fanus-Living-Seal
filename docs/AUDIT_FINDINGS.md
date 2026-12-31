@@ -538,3 +538,13 @@ The hash chain covers the ledger; B1 built the prompt from `beliefs`, which are 
 trusted, and uses only a belief whose text and source the ledger also holds. **Not fixed:** someone who can write both files can remove every hash and delete the head
 file; the forged text is then accepted and `ledger_integrity` shows OK. Detecting that needs an anchor outside the server (docs/ROADMAP.md).
 Tests: `tests/test_recall_integrity.py` (6; five red on the previous code); two deliberate mutations are caught. The helper in `tests/test_recall.py` now writes the ledger as the real pipeline does.
+
+## F-81 — recall read an unhashed copy of the history (fixed)
+F-80 matched each belief against the ledger by text and source, so a belief's editable timestamp still ordered the notes and the copy had to be checked at all.
+Recall now reads the hash-chained ledger itself: text, source and order are covered by the chain, `beliefs` are a cache that reaches no prompt, and old data needs no
+migration (nothing in it is presented as verified). The known limit (someone who can rewrite both files) is recorded as a strict expected failure.
+
+## F-82 — a history accepted without its baseline was reported as OK (fixed: visible, not prevented)
+The load that found no head file (`BASELINE_ESTABLISHED`) or no hashes (`LEGACY_RECHAINED`) wrote a new baseline at once, and a successful write set the status to
+`OK`; nothing was logged. So stripping the hashes and deleting the head file left no trace. The process now keeps what it found (`ledger_loaded_as` in `/status`)
+and logs a warning. The next start sees the new baseline and reads `OK`: the warning in the host's log is the only lasting trace until there is an external anchor.
