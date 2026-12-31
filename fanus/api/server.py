@@ -75,6 +75,7 @@ def status():
         "safety": not loop.hard_guard.locked,
         "memory_size": memory.ledger.size(),
         "ledger_integrity": memory.integrity["status"],
+        "ledger_loaded_as": memory.loaded_as,
         "configuration": {
             # Operational flags only; never expose key values or fingerprints.
             "memory_prompt_enabled": memory_prompt_enabled(),

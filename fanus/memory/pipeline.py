@@ -23,6 +23,7 @@ class MemoryPipeline:
         self.beliefs = BeliefLayer()
         self.ranking = SourceRanking()
         self.persistence = PersistenceLayer() if persist else None
+        self.loaded_as = "NOT_PERSISTED"
         self.integrity = {"status": "NOT_PERSISTED", "trusted": True, "baseline": "none"}
         if persist:
             self._restore()
@@ -35,10 +36,12 @@ class MemoryPipeline:
         if saved_beliefs:
             self.beliefs.beliefs = saved_beliefs
         self.integrity = chain.assess(self.ledger.ledger, chain.head_path(self.persistence.path))
+        self.loaded_as = self.integrity["status"]      # what this process found on disk; a later save does not erase it (F-82)
         if not self.integrity["trusted"]:
             logging.getLogger("fanus.integrity").warning("ledger integrity: %s (%s); the baseline is not moved",
                                                           self.integrity["status"], self.integrity["reason"])
         elif self.integrity["status"] in ("LEGACY_RECHAINED", "BASELINE_ESTABLISHED"):
+            logging.getLogger("fanus.integrity").warning("ledger accepted without a prior baseline: %s", self.loaded_as)
             self._persist()        # write the baseline now, not at the next message
 
     def _persist(self):

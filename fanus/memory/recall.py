@@ -30,33 +30,33 @@ def _clean(text, limit):
 
 
 def recall(pipeline, query, limit=3):
-    """Stored beliefs that share content words with `query`, most relevant first, never the system's own output."""
+    """Stored statements that share content words with `query`, most relevant first, never the system's own output.
+
+    They are read from the hash-chained ledger, never from `beliefs`, which are an unhashed cache: an edit there must not reach a
+    prompt (F-80, F-81). Recency is the position in the chain, and nothing is used when the ledger is not trusted."""
     wanted = content_tokens(query)
-    if not wanted:
+    if not wanted or not pipeline.integrity["trusted"]:
         return []
     found, seen = [], set()
-    if not pipeline.integrity["trusted"]:      # F-80: a broken or diverged ledger puts nothing stored into the prompt
-        return []
-    # beliefs are not hashed: only one whose text and source the hash-chained ledger also holds is used
-    recorded = {(entry.get("content"), entry.get("source")) for entry in pipeline.ledger.ledger}
-    for belief in list(pipeline.beliefs.beliefs):
-        if (belief.get("content"), belief.get("source")) not in recorded:
-            continue
-        source = str(belief.get("source", ""))
+    for position, entry in enumerate(list(pipeline.ledger.ledger)):
+        source = str(entry.get("source", ""))
         if source.lower() in OWN_OUTPUT_SOURCES:
             continue
-        text = _clean(belief.get("content", ""), MAX_NOTE_CHARS)
-        if not text or text in seen:
+        text = _clean(entry.get("content", ""), MAX_NOTE_CHARS)
+        if not text:
             continue
         shared = wanted & content_tokens(text)
         if len(shared) < min(2, len(wanted)):
             continue
-        seen.add(text)
-        found.append((len(shared) / len(wanted), float(belief.get("timestamp") or 0), {
-            "content": text, "type": str(belief.get("type")), "source": source,
-            "confidence": float(belief.get("confidence") or 0), "relevance": round(len(shared) / len(wanted), 2)}))
-    found.sort(key=lambda entry: (-entry[0], -entry[1]))
-    return [note for _score, _time, note in found[:limit]]
+        relevance = len(shared) / len(wanted)
+        found.append((relevance, position, {"content": text, "source": source, "relevance": round(relevance, 2)}))
+    found.sort(key=lambda item: (-item[0], -item[1]))
+    notes = []
+    for _relevance, _position, note in found:
+        if note["content"] not in seen:          # the same words stored twice appear once, the newest one
+            seen.add(note["content"])
+            notes.append(note)
+    return notes[:limit]
 
 
 SOURCE_NAME = re.compile(r"^[\w.\-]{1,30}( [\w.\-]{1,30}){0,2}$")      # "Nature", "nature.com", "Semantic Scholar": a name
