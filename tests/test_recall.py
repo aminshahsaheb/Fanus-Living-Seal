@@ -8,6 +8,8 @@ from fanus.memory.recall import HEADER, MAX_BLOCK_CHARS, build_context_block, me
 def pipeline_with(*beliefs):
     pipeline = MemoryPipeline(persist=False)
     pipeline.beliefs.beliefs = [{"content": c, "type": t, "confidence": conf, "source": s, "timestamp": ts} for c, t, conf, s, ts in beliefs]
+    for belief in pipeline.beliefs.beliefs:      # as the real pipeline does: the ledger holds the same text and source (F-80)
+        pipeline.ledger.record(belief["source"], belief["content"], belief["confidence"])
     return pipeline
 
 
