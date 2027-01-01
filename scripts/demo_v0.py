@@ -79,9 +79,13 @@ def scene_2():
         skip("scene 2 (sources)", "no result available; the gateway does not say why")
         return
     print(f"  search words: {query}")
+    from fanus.memory.recall import relevant_items
+    related = relevant_items(query, items)
     for item in items:
+        if item not in related:
+            print("  (the next one would NOT be given to the model: too few words shared with the search)")
         print(f"  [{item.get('source')}] {str(item.get('title'))[:70]}\n      {item.get('url') or '(this source returned no URL)'}")
-    print("  RETRIEVED, NOT ASSESSED: relevance to the search words is not checked. A URL is a reference the source returned,")
+    print("  RETRIEVED, NOT ASSESSED: shared words are a crude filter, not a judgement of relevance. A URL is a reference the source returned,")
     print("  not proof that the page was fetched, that the publisher is authentic, or that it supports any claim")
 
 

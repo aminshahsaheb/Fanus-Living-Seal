@@ -29,12 +29,23 @@ def _clean(text, limit):
     return " ".join(str(text).split())[:limit]
 
 
+# F-86: question and request words carry no subject ("What is water?" is about water). Kept here: Verify's word list is not touched.
+QUESTION_WORDS = frozenset(content_tokens(
+    "what how why when where which who whom does did can could would should will tell about explain please give show there these those "
+    "into your you چیست کیست چرا چطور چگونه آیا کجا کدام دارد دارند است هست شود کرد کند روی درباره لطفا بگو توضیح بده"))
+
+
+def subject_tokens(text):
+    """The words a question is about."""
+    return content_tokens(text) - QUESTION_WORDS
+
+
 def recall(pipeline, query, limit=3):
     """Stored statements that share content words with `query`, most relevant first, never the system's own output.
 
     They are read from the hash-chained ledger, never from `beliefs`, which are an unhashed cache: an edit there must not reach a
     prompt (F-80, F-81). Recency is the position in the chain, and nothing is used when the ledger is not trusted."""
-    wanted = content_tokens(query)
+    wanted = subject_tokens(query)
     if not wanted or not pipeline.integrity["trusted"]:
         return []
     found, seen = [], set()
@@ -89,6 +100,16 @@ def _item_line(item):
         line += f" - {json.dumps(snippet, ensure_ascii=False)}"
     url = _clean(item.get("url", ""), 200)
     return line + (f" ({url.split()[0]})" if url else "")
+
+
+def relevant_items(query, items):
+    """Retrieved items that share subject words with the question (F-86). A crude filter, not a judgement of relevance or support: a
+    short question can admit an off-topic source sharing one word, and across languages it keeps nothing."""
+    wanted = subject_tokens(query)
+    if not wanted:
+        return []
+    need = 1 if len(wanted) <= 2 else 2      # a short question may match on one of its words; a longer one needs two
+    return [item for item in items if len(wanted & content_tokens(f"{item.get('title', '')} {item.get('snippet', '')}")) >= need]
 
 
 def build_context_block(notes, items):

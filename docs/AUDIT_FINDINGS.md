@@ -564,3 +564,13 @@ The store made a `FACT` whenever `0.6 * confidence + 0.4 * source rank` passed 0
 repeating a false claim as its own `context` labelled it `THEORY` (also on the public `/demo/verify`). Now nothing sent to the store is more than a `HYPOTHESIS`,
 an older stored `FACT` or `THEORY` is read as `HYPOTHESIS`, and Verify labels above `HYPOTHESIS` only what it computed (arithmetic). Attested provenance still does
 not exist: the source name is recorded as declared. The test that described the old gap asked to be changed when this happened, and was.
+
+## F-86 — retrieved sources reached the prompt whether or not they were related (fixed, crudely)
+With the context flag on, whatever the gateway returned was added to the system prompt; the demo's own search showed two unrelated titles out of three. Now an
+item is added only if its title or snippet shares subject words with the message (question words excluded; one shared word for a question of one or two, two for a
+longer one), and `sources_shown` counts what was added. This is word overlap, not relevance or support: a short question can still admit an off-topic source. Across languages it keeps nothing: a Persian message gets no English sources.
+
+## F-87 — the public demo API answered a malformed body with a server error and never forgot an address (fixed)
+`/demo/verify` and `/demo/verify/deep` parsed the raw body without checks (bad JSON or a list gave a 500) and took text of any size; `/demo/chat` too. The rate
+limiter kept a list for every address for the life of the process. Bodies are now checked (422), sizes are limited, and idle addresses are dropped once the table
+is large. Not verified: whether `request.client.host` is the visitor's address behind the host's proxy.

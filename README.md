@@ -15,7 +15,7 @@ Fānus is built by a single author working with several AI assistants. The vocab
 
 | Area | State |
 |------|-------|
-| Cognitive runtime (`fanus/`) runs end to end; 337 tests pass offline | ✓ |
+| Cognitive runtime (`fanus/`) runs end to end; 353 tests pass offline | ✓ |
 | Verify API deployed: `POST /demo/verify` (public, rate-limited), `POST /verify` and `/verify/deep` (API key) | ✓ |
 | Audit engine with separate truth, epistemic-quality and sycophancy scores | ✓ |
 | API-key authentication on every endpoint except `/`, `/status` and `/demo/*`: each router carries the dependency, so a new endpoint is protected by default (tested from the OpenAPI schema); fail-secure when no key is configured | ✓ |
@@ -75,7 +75,7 @@ The response carries separate scores for truth, epistemic quality and sycophancy
 | Verify | Audit engine, scoring, claim classifier, failure analyzer, benchmark runner | `fanus/audit/` |
 | API | FastAPI server and authentication | `fanus/api/` |
 
-Measured on the committed tree with `ast`: 164 Python files and 525 functions in `fanus/`, 12 memory modules, 6 gateway sources.
+Measured on the committed tree with `ast`: 164 Python files and 528 functions in `fanus/`, 12 memory modules, 6 gateway sources.
 
 ---
 

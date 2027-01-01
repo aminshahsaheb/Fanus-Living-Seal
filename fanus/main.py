@@ -3,7 +3,7 @@ import sys
 from fanus.core.identity import FanusIdentity
 from fanus.runtime.loop import FanusLoop
 from fanus.adapters.groq_adapter import GroqAdapter, LLM_UNAVAILABLE_MESSAGE, describe_error
-from fanus.memory.recall import build_context_block, memory_prompt_enabled, recall
+from fanus.memory.recall import build_context_block, memory_prompt_enabled, recall, relevant_items
 from fanus.memory.pipeline import MemoryPipeline
 from fanus.adapters.knowledge_gateway import KnowledgeGateway
 from fanus.cognitive.orchestrator import CognitiveOrchestrator
@@ -33,7 +33,7 @@ class FanusSystem:
         self.loop._tick()
         identity = self.loop.identity.evaluate()
         enriched = SYSTEM_PROMPT + " [sources: " + str(knowledge["total_results"]) + "]"
-        block = build_context_block(notes, knowledge.get("items", [])) if use_context else ""
+        block = build_context_block(notes, relevant_items(user_input, knowledge.get("items", []))) if use_context else ""
         if block:
             enriched += "\n\n" + block
         llm_error = False

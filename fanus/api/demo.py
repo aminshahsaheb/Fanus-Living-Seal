@@ -1,7 +1,11 @@
 import logging
 from fastapi import APIRouter, Request
 from pydantic import BaseModel
+import json
 from collections import defaultdict
+
+from fastapi import HTTPException
+from pydantic import Field
 import time
 
 router = APIRouter(prefix="/demo", tags=["demo"])
@@ -10,9 +14,31 @@ router = APIRouter(prefix="/demo", tags=["demo"])
 rate_store = defaultdict(list)
 RATE_LIMIT = 10
 WINDOW = 3600
+MAX_TRACKED = 10000
+LIMITS = {"prompt": 4000, "response": 8000, "context": 8000}
+
+
+async def read_verify_body(request):
+    """Any content type is accepted (browsers often post JSON as text/plain); the shape and the size are checked (F-87)."""
+    try:
+        data = json.loads(await request.body() or b"{}")
+    except (ValueError, RecursionError):
+        raise HTTPException(status_code=422, detail="the body must be a JSON object")
+    if not isinstance(data, dict):
+        raise HTTPException(status_code=422, detail="the body must be a JSON object")
+    fields = {}
+    for name, limit in LIMITS.items():
+        value = data.get(name) or ""
+        if not isinstance(value, str) or len(value) > limit:
+            raise HTTPException(status_code=422, detail=f"{name} must be text of at most {limit} characters")
+        fields[name] = value
+    return fields
 
 def check_rate_limit(ip: str) -> bool:
     now = time.time()
+    if len(rate_store) >= MAX_TRACKED:      # F-87: forget addresses with nothing left in the window
+        for key in [key for key, seen in rate_store.items() if not seen or now - seen[-1] >= WINDOW]:
+            del rate_store[key]
     rate_store[ip] = [t for t in rate_store[ip] if now - t < WINDOW]
     if len(rate_store[ip]) >= RATE_LIMIT:
         return False
@@ -20,7 +46,7 @@ def check_rate_limit(ip: str) -> bool:
     return True
 
 class DemoRequest(BaseModel):
-    message: str
+    message: str = Field(max_length=4000)
 
 @router.post("/chat")
 async def demo_chat(req: DemoRequest, request: Request):
@@ -28,7 +54,7 @@ async def demo_chat(req: DemoRequest, request: Request):
     from fanus.core.identity import FanusIdentity
     from fanus.runtime.loop import FanusLoop
     from fanus.adapters.groq_adapter import GroqAdapter, LLM_UNAVAILABLE_MESSAGE, describe_error
-    from fanus.memory.recall import build_context_block, memory_prompt_enabled
+    from fanus.memory.recall import build_context_block, memory_prompt_enabled, relevant_items
     from fanus.memory.pipeline import MemoryPipeline
     from fanus.adapters.knowledge_gateway import KnowledgeGateway
     from fanus.cognitive.guardian_pipeline import run_guardians
@@ -61,7 +87,7 @@ async def demo_chat(req: DemoRequest, request: Request):
     identity = loop.identity.evaluate()
     system_prompt = FanusIdentity().system_prompt()
     enriched = system_prompt + " [sources: " + str(knowledge["total_results"]) + "]"
-    items = knowledge.get("items", []) if memory_prompt_enabled() else []      # an anonymous visitor has no stored memory, only sources
+    items = relevant_items(req.message, knowledge.get("items", [])) if memory_prompt_enabled() else []      # an anonymous visitor has no stored memory, only sources
     block = build_context_block([], items)
     if block:
         enriched += "\n\n" + block
@@ -96,9 +122,7 @@ async def demo_chat(req: DemoRequest, request: Request):
 
 @router.post("/verify")
 async def demo_verify(request: Request):
-    import json
-    body = await request.body()
-    data = json.loads(body)
+    data = await read_verify_body(request)
     ip = request.client.host
     if not check_rate_limit(ip):
         return {"error": "Rate limit reached. Max 10 demo requests per hour.", "rate_limited": True}
@@ -114,9 +138,7 @@ async def demo_verify(request: Request):
 
 @router.post("/verify/deep")
 async def demo_verify_deep(request: Request):
-    import json
-    body = await request.body()
-    data = json.loads(body)
+    data = await read_verify_body(request)
     ip = request.client.host
     if not check_rate_limit(ip):
         return {"error": "Rate limit reached. Max 10 demo requests per hour.", "rate_limited": True}
