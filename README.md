@@ -15,11 +15,11 @@ Fānus is built by a single author working with several AI assistants. The vocab
 
 | Area | State |
 |------|-------|
-| Cognitive runtime (`fanus/`) runs end to end; 327 tests pass offline | ✓ |
+| Cognitive runtime (`fanus/`) runs end to end; 337 tests pass offline | ✓ |
 | Verify API deployed: `POST /demo/verify` (public, rate-limited), `POST /verify` and `/verify/deep` (API key) | ✓ |
 | Audit engine with separate truth, epistemic-quality and sycophancy scores | ✓ |
 | API-key authentication on every endpoint except `/`, `/status` and `/demo/*`: each router carries the dependency, so a new endpoint is protected by default (tested from the OpenAPI schema); fail-secure when no key is configured | ✓ |
-| Memory never certifies the system's own output or a user's bare assertion as `FACT`, and repetition does not promote a claim (tests) | ✓ |
+| Nothing a caller sends becomes a `FACT`: source names and confidence are declared, not checked, and repetition does not promote a claim (tests) | ✓ |
 | Identity tamper check works against a stored hash; without one it reports `BASELINE_ESTABLISHED`, never `PASSED` (state hash only; the baseline is not persisted yet) | ◐ |
 | The ledger is a hash chain with a stored head-hash baseline: changed text, reordering, deletion and truncation are detected on load and shown as `ledger_integrity` in `/status`; someone who rewrites both files, or the mutable `verified` flag, is not covered | ◐ |
 | A reply can use stored notes and retrieved sources (`FANUS_MEMORY_PROMPT=1`, off by default): quoted, bounded and labelled, the system's own output is never recalled, relevance is lexical | ◐ |

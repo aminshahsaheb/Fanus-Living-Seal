@@ -36,7 +36,7 @@ Continuity is graded (a vector, not a switch), and the set of allowed transforma
 | 3 | No component certifies itself | `MemoryPipeline` ranks `user`, `fanus`, `groq`, `blog` at 0.1, so their statements stay hypotheses even at confidence 1.0 | holds | `test_epistemic_principles.py` |
 | 4 | Repetition is not evidence | no frequency effect; 30 repeats of a weak claim stay hypotheses | holds | same |
 | 5 | Tamper detection needs a baseline | the identity state hash against a stored hash (F-53) and, since F-70, a hash-chained ledger with a stored head-hash baseline | holds for the identity state and the ledger; not for someone who rewrites both files, nor for the mutable `verified` flag | `test_seal_tamper_detection.py`, `test_ledger_chain.py` |
-| 6 | Provenance is checked, not declared | a declared source label is trusted: text submitted as `wikipedia` becomes a FACT | **gap** | characterisation test |
+| 6 | Provenance is checked, not declared | a declared source label is stored and shown as declared; it no longer makes a FACT (F-85). Where text really came from is still not checked | **partial** | tests |
 | 7 | Object uncertainty is not evaluator uncertainty | Verify reports uncertainty about the claim; nothing estimates how reliable the evaluator is | partial | none |
 | 8 | Disagreement and ensembles are calibrated before use | no ensemble exists; benchmark labels are written by the author | **gap** | none |
 | 9 | The final authority is an external, delayed outcome | none | **gap** | none |

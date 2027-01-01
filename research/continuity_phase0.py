@@ -55,6 +55,10 @@ def _workdir():
             os.chdir(old)
 
 
+# The belief types this experiment was pre-registered on. The store no longer promotes to FACT (F-85); the frozen input must not follow it.
+FROZEN_TYPES = ["FACT", "FACT", "FACT"] + ["HYPOTHESIS"] * 7 + ["FACT", "HYPOTHESIS"]
+
+
 def base_state():
     """A real export: the pipeline writes fanus_state.json exactly as the API does."""
     with _workdir():
@@ -62,7 +66,10 @@ def base_state():
         for text, source, conf in INPUTS:
             p.process(text, source, conf)
         with open("fanus_state.json", encoding="utf-8") as fh:
-            return json.load(fh)
+            state = json.load(fh)
+    for belief, kind in zip(state["beliefs"], FROZEN_TYPES):      # the pre-registered input, not what today's store assigns (F-85)
+        belief["type"] = kind
+    return state
 
 
 # ---- transitions: (name, label, function) ------------------------------------------------------------------------

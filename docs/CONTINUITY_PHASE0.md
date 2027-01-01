@@ -80,3 +80,7 @@ Consequence: for transformations that can be declared in advance, integrity chec
 A semantic or learned Witness is only justified for transformations that rules cannot decide (summaries,
 translations, paraphrases, model swaps), and the experiment has to be built from those cases (`docs/ROADMAP.md`,
 phase B3 and D).
+
+## Note added with F-85
+The base state was built with the product's memory pipeline, which then made a `FACT` from a caller's declared source. The pipeline no longer does. The script now
+sets the belief types explicitly to the ones the predictions were registered on, so the experiment's input and its results are unchanged.

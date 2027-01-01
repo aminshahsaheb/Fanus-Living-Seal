@@ -184,7 +184,7 @@ checked here; a five-example probe agrees with the direction (F-69).
   discarded before any caller sees it. Showing sources to the model needs a new accessor, not just a prompt change (F-62).
 - `/chat` stores the user message before anything else, so recall has to run **before** that line, or the new message is "remembered".
 - Memory written by the system itself (source `fanus`) must not be recalled: the system would certify itself (F-54). User statements
-  are recalled labelled "unverified"; only FACT beliefs from independent sources are recalled without that label.
+  are recalled labelled "unverified"; every recalled note is labelled unverified (F-78, F-85).
 - Recalled text is untrusted data: quote it (JSON-encode), bound its length, and state in the prompt that it is not instructions.
 - The flag is off by default. `/demo/chat` has no persistent memory, so it can only show retrieved sources.
 

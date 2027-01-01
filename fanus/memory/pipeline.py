@@ -27,6 +27,9 @@ class MemoryPipeline:
         self.integrity = {"status": "NOT_PERSISTED", "trusted": True, "baseline": "none"}
         if persist:
             self._restore()
+            for belief in self.beliefs.beliefs:      # F-85: a stored FACT or THEORY was promoted from a caller's words
+                if belief.get("type") in ("FACT", "THEORY"):
+                    belief["type"] = "HYPOTHESIS"
 
     def _restore(self):
         saved_ledger = self.persistence.get("ledger", [])
@@ -82,7 +85,8 @@ class MemoryPipeline:
         source_rank = self.ranking.get(source)
         evidence = self.evidence.evaluate(content, [{"source": source, "confidence": confidence}])
         validation = self.validator.validate(content, evidence["confidence"], source_rank)
-        belief_type = "FACT" if validation["final_score"] > 0.8 else "HYPOTHESIS"
+        # F-85: source and confidence are the caller's words; no score made from them is grounds for more than a hypothesis
+        belief_type = "HYPOTHESIS"
         self.beliefs.add(content, belief_type, validation["final_score"], source)
         self.graph.add_entity(content, belief_type, validation["final_score"])
         entry = self.ledger.record(source, content, validation["final_score"])
